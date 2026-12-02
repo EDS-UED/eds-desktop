@@ -124,6 +124,7 @@ const triggerProps = computed<FlotationTriggerBindings>(() => {
     showMessage: Boolean(customize.showMessage),
     messageText: String(customize.messageText),
     messageType: customize.messageType as MessageType,
+    showClear: Boolean(customize.showClear),
     expanded: Boolean(customize.expanded),
   };
 });

@@ -33,6 +33,7 @@ import {
   useFilterSearchPickerScrollToSelected,
 } from './useFilterSearchPickerScrollToSelected';
 import { useFilterTranslate } from './filterTranslate';
+import { filterTriggerHasSelection } from './filterTriggerClear';
 import styles from './FilterConditionStatusValue.module.css';
 
 const t = useFilterTranslate();
@@ -311,6 +312,17 @@ const activeTriggerPreset = computed(() => {
 const showTriggerCountMessage = computed(() => isMulti.value && selectedCount.value > 0);
 
 const triggerCountText = computed(() => String(selectedCount.value));
+
+const showTriggerClear = computed(
+  () => !props.disabled && filterTriggerHasSelection(props.modelValue),
+);
+
+function onTriggerClear() {
+  if (props.disabled) return;
+  emit('update:modelValue', '');
+  resetSearch();
+  flotationRef.value?.close?.();
+}
 </script>
 
 <template>
@@ -336,6 +348,9 @@ const triggerCountText = computed(() => String(selectedCount.value));
           :width="triggerWidth"
           :expanded="expanded"
           :disabled="disabled"
+          :show-clear="showTriggerClear"
+          :clear-label="t('清除')"
+          @clear="onTriggerClear"
         >
           <EgColorfulTag
             v-if="activeTriggerPreset?.colorfulStyle"

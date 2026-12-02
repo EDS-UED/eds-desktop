@@ -33,6 +33,7 @@ import type { TooltipAlign, TooltipTrigger } from '../../molecules/tooltip';
 import { FILTER_TIME_RANGE_PLACEHOLDER } from './types';
 import { useFilterPanelDropdownMutex } from './filterPanelDropdownMutex';
 import { useFilterTranslate } from './filterTranslate';
+import { filterTriggerHasSelection } from './filterTriggerClear';
 import styles from './FilterConditionTimeRangeValue.module.css';
 
 const t = useFilterTranslate();
@@ -218,6 +219,20 @@ onMounted(() => {
   const extraShift = readCssTokenLength(el, '--spacing-7', 28);
   pickerCrossAxisOffset.value = edgeInset + extraShift;
 });
+
+const showTriggerClear = computed(
+  () => !props.disabled && filterTriggerHasSelection(props.modelValue),
+);
+
+function onTriggerClear() {
+  if (props.disabled) return;
+  emit('update:modelValue', '');
+  pendingRangeStart.value = null;
+  rangeHoverEnd.value = null;
+  panelFocusedDate.value = null;
+  syncViewsFromValue();
+  flotationRef.value?.close?.();
+}
 </script>
 
 <template>
@@ -245,6 +260,9 @@ onMounted(() => {
           :width="triggerWidth"
           :expanded="expanded"
           :disabled="disabled"
+          :show-clear="showTriggerClear"
+          :clear-label="t('清除')"
+          @clear="onTriggerClear"
         >
           <EgTooltipOverflow
             v-if="triggerTooltipText"

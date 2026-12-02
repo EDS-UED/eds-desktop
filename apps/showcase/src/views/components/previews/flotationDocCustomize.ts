@@ -309,6 +309,7 @@ export const flotationCustomizeDefaults = {
   triggerStyle: 'subtle',
   triggerSize: 'md',
   disabled: false,
+  showClear: false,
   showReddot: false,
   showSymbol: false,
   symbolIcon: 'eds-coin-btc',
@@ -354,6 +355,7 @@ export const flotationTriggerOverviewBodyControls: DocCustomizeControl[] = [
   },
   { kind: 'text', key: 'triggerLabel', label: showcaseText('Copy', '文案'), row: 0 },
   { kind: 'boolean', key: 'disabled', label: showcaseText('Disabled', '禁用'), row: 0 },
+  { kind: 'boolean', key: 'showClear', label: showcaseText('Clear', '清除'), row: 0 },
   { kind: 'boolean', key: 'showSymbol', label: showcaseText('ShowIcon', '显示图标'), row: 1, inlineSelect: flotationSymbolPositionInlineSelect },
   {
     kind: 'text',
@@ -897,6 +899,7 @@ export function resolveFlotationComboTriggerProps(
     showMessage: Boolean(state.showMessage),
     messageText: String(state.messageText ?? '0'),
     messageType: state.messageType ?? 'brand',
+    showClear: Boolean(state.showClear),
     ...(slot.expanded !== undefined ? { expanded: slot.expanded } : {}),
   };
 }
@@ -1106,6 +1109,7 @@ export const flotationTriggerCustomizeDefaults = {
   width: '280',
   label: 'Trigger',
   disabled: false,
+  showClear: false,
   showReddot: false,
   expanded: false,
   showSymbol: false,
@@ -1187,6 +1191,7 @@ export const flotationTriggerBodyCustomizeControls: DocCustomizeControl[] = [
   },
   { kind: 'text', key: 'label', label: showcaseText('Copy', '文案'), row: 2 },
   { kind: 'boolean', key: 'disabled', label: showcaseText('Disabled', '禁用'), row: 3 },
+  { kind: 'boolean', key: 'showClear', label: showcaseText('Clear', '清除'), row: 3 },
   { kind: 'boolean', key: 'showSymbol', label: showcaseText('ShowIcon', '显示图标'), row: 4, inlineSelect: flotationSymbolPositionInlineSelect },
   {
     kind: 'text',
@@ -1269,6 +1274,7 @@ export function buildFlotationTriggerPageCustomizeControls(
     width,
     label,
     disabled,
+    showClear,
     showSymbol,
     symbolIcon,
   ] = flotationTriggerBodyCustomizeControls;
@@ -1294,6 +1300,7 @@ export function buildFlotationTriggerPageCustomizeControls(
     { ...showFieldLabel!, row: 1 },
     { ...fieldLabel!, row: 1 },
     { ...disabled!, row: 2 },
+    { ...showClear!, row: 2 },
     { ...showSymbol!, row: 2 },
     { ...showTag!, row: 2 },
     { ...showMessage!, row: 2 },
@@ -1444,6 +1451,12 @@ export const flotationTriggerPropRows: DocPropRow[] = [
     type: 'string / boolean / boolean',
     defaultValue: "'Trigger' / false / false",
     description: showcaseText('Copywriting, Disabled, Expand arrow direction. Expanded with --event-focus in the background; default restored when closed.', '文案、禁用、展开箭头方向。展开态（expanded）背景为 --event-focus；关闭后恢复默认。'),
+  },
+  {
+    name: 'showClear',
+    type: 'boolean',
+    defaultValue: 'false',
+    description: showcaseText('Show clear control before chevron (EgIconButton + eds-close-circle-fill); emits clear.', '下拉箭头前展示清除（EgIconButton + eds-close-circle-fill）；触发 clear 事件。'),
   },
   {
     name: 'moduleMenuTitle / showReddot',

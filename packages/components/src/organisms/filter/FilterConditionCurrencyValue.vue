@@ -40,6 +40,7 @@ import {
   useFilterSearchPickerScrollToSelected,
 } from './useFilterSearchPickerScrollToSelected';
 import { useFilterTranslate } from './filterTranslate';
+import { filterTriggerHasSelection } from './filterTriggerClear';
 import styles from './FilterConditionCurrencyValue.module.css';
 
 const t = useFilterTranslate();
@@ -310,6 +311,21 @@ const showTriggerSymbol = computed(() => Boolean(triggerCryptoName.value));
 const showTriggerCountMessage = computed(() => isMulti.value && selectedCount.value > 0);
 
 const triggerCountText = computed(() => String(selectedCount.value));
+
+const showTriggerClear = computed(
+  () =>
+    !props.moduleMenuTitle
+    && !props.disabled
+    && filterTriggerHasSelection(props.modelValue),
+);
+
+function onTriggerClear() {
+  if (props.disabled) return;
+  emit('update:modelValue', '');
+  resetSearch();
+  clearActiveCascade();
+  flotationRef.value?.close?.();
+}
 
 function cloneValueSet(values: Iterable<string>): Set<string> {
   return new Set(values);
@@ -778,6 +794,9 @@ function onPickerClose() {
           :disabled="disabled"
           :show-symbol="showTriggerSymbol"
           :show-tag="showTriggerNetworkTag"
+          :show-clear="showTriggerClear"
+          :clear-label="t('清除')"
+          @clear="onTriggerClear"
         >
           <template v-if="showTriggerSymbol && triggerCryptoName" #symbol>
             <EgCrypto :name="triggerCryptoName" size="md" fit />

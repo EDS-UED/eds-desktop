@@ -4,6 +4,7 @@
   gap: var(--spacing-2);
   width: 100%;
   min-width: 0;
+  max-height: calc(var(--spacing-1) * 2 + var(--eds-body-medium-line-height));
 }
 
 .valueGroup {

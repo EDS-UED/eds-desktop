@@ -18,6 +18,7 @@ import type { TooltipAlign, TooltipTrigger } from '../../molecules/tooltip';
 import { FILTER_SELECT_PLACEHOLDER } from './types';
 import { useFilterPanelDropdownMutex } from './filterPanelDropdownMutex';
 import { useFilterTranslate } from './filterTranslate';
+import { filterTriggerHasSelection } from './filterTriggerClear';
 import styles from './FilterConditionTimeValue.module.css';
 
 const t = useFilterTranslate();
@@ -114,6 +115,18 @@ function onTodayClick() {
   viewMonth.value = today.month;
   emit('update:modelValue', toDateKey(today));
 }
+
+const showTriggerClear = computed(
+  () => !props.disabled && filterTriggerHasSelection(props.modelValue),
+);
+
+function onTriggerClear() {
+  if (props.disabled) return;
+  emit('update:modelValue', '');
+  panelFocusedDate.value = null;
+  syncViewFromValue();
+  flotationRef.value?.close?.();
+}
 </script>
 
 <template>
@@ -140,6 +153,9 @@ function onTodayClick() {
           :width="triggerWidth"
           :expanded="expanded"
           :disabled="disabled"
+          :show-clear="showTriggerClear"
+          :clear-label="t('清除')"
+          @clear="onTriggerClear"
         >
           <span
             v-if="selectedDate"

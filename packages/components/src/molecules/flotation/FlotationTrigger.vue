@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useSlots } from 'vue';
 import { EgIcon } from '../../atoms/icons';
+import { EgIconButton, type IconButtonSize } from '../icon-button';
 import { EgMessage, EgReddot, type MessageType } from '../feedback';
 import { EgTag, type TagStatus } from '../tag';
 import EgFieldOvfTooltip from '../tooltip/TextOverflowTooltip.vue';
@@ -51,6 +52,9 @@ const props = withDefaults(
     labelOverflowTooltip?: boolean;
     /** 溢出 Tooltip 定位边界（透传 EgFieldOvfTooltip）。 */
     boundarySelector?: string;
+    /** 下拉箭头前展示清除（EgIconButton + eds-close-circle-fill）。 */
+    showClear?: boolean;
+    clearLabel?: string;
   }>(),
   {
     triggerStyle: 'subtle',
@@ -73,8 +77,14 @@ const props = withDefaults(
     showReddot: false,
     labelOverflowTooltip: true,
     boundarySelector: undefined,
+    showClear: false,
+    clearLabel: 'Clear',
   },
 );
+
+const emit = defineEmits<{
+  clear: [];
+}>();
 
 const slots = useSlots();
 
@@ -90,6 +100,7 @@ const rootClass = computed(() => [
       ? styles.triggerWidthFixed
       : styles.triggerWidthAdaptive,
   props.expanded && styles.triggerExpanded,
+  props.disabled && styles.triggerRootDisabled,
 ]);
 
 const arrowIconSize = computed(() => {
@@ -98,6 +109,11 @@ const arrowIconSize = computed(() => {
 });
 
 const symbolIconSize = computed(() => arrowIconSize.value);
+
+/** lg / md / sm → 清除 sm；xs 触发器再降一档 xs。 */
+const clearButtonSize = computed((): IconButtonSize =>
+  props.size === 'xs' ? 'xs' : 'sm',
+);
 
 const rootStyle = computed(() => {
   if (props.widthMode !== 'fixed' || props.width == null || props.width <= 0) {
@@ -124,14 +140,18 @@ const symbolTrailing = computed(
 </script>
 
 <template>
-  <button
-    type="button"
+  <div
     class="eds-flotation-trigger"
     :class="rootClass"
     :style="rootStyle"
-    :disabled="disabled"
-    :aria-expanded="expanded"
+    :aria-disabled="disabled || undefined"
   >
+    <button
+      type="button"
+      :class="styles.triggerMain"
+      :disabled="disabled"
+      :aria-expanded="expanded"
+    >
     <span v-if="symbolLeading" :class="styles.triggerSymbol">
       <slot name="symbol">
         <EgIcon :name="symbolIcon" :size="symbolIconSize" fit />
@@ -181,15 +201,30 @@ const symbolTrailing = computed(
         <EgIcon :name="symbolIcon" :size="symbolIconSize" fit />
       </slot>
     </span>
+    </button>
 
-    <span :class="styles.triggerArrow" aria-hidden="true">
-      <slot name="arrow">
-        <EgIcon
-          :name="expanded ? 'eds-arrow-up-mini-ios' : 'eds-arrow-down-mini-ios'"
-          :size="arrowIconSize"
-          fit
-        />
-      </slot>
+    <span :class="styles.triggerSuffix">
+      <EgIconButton
+        v-if="showClear"
+        :class="styles.triggerClearButton"
+        shape="square"
+        :size="clearButtonSize"
+        :label="clearLabel"
+        :disabled="disabled"
+        @click.stop="emit('clear')"
+      >
+        <EgIcon name="eds-close-circle-fill" fit />
+      </EgIconButton>
+
+      <span :class="styles.triggerArrow" aria-hidden="true">
+        <slot name="arrow">
+          <EgIcon
+            :name="expanded ? 'eds-arrow-up-mini-ios' : 'eds-arrow-down-mini-ios'"
+            :size="arrowIconSize"
+            fit
+          />
+        </slot>
+      </span>
     </span>
-  </button>
+  </div>
 </template>

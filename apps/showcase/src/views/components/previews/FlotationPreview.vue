@@ -282,7 +282,7 @@ onMounted(() => {
             nested
             embedded
             sequential
-            :row-columns="4"
+            :row-columns="5"
             :controls="flotationTriggerPanelControls"
           />
           <CustomizePanel

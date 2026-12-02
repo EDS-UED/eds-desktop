@@ -72,6 +72,13 @@
   line-height: var(--eds-body-medium-strong-line-height);
 }
 
+/* Sm 触发器行高 30px；选中后勿因清除/标签撑高整行 */
+.conditions :global(.eds-flotation-trigger) {
+  max-height: calc(var(--spacing-1) * 2 + var(--eds-body-medium-line-height));
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
 .conditions {
   display: flex;
   flex: 1 1 auto;

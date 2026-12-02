@@ -36,6 +36,7 @@ const FILTER_UI_TEXT: Record<string, Partial<Record<FilterLocale, string>>> = {
   添加条件: { en: 'Add Condition', 'zh-TW': '新增條件' },
   筛选: { en: 'Filter', 'zh-TW': '篩選' },
   请选择: { en: 'Please Select', 'zh-TW': '請選擇' },
+  清除: { en: 'Clear', 'zh-TW': '清除' },
   '开始 - 结束': {
     en: 'Start - End',
     'zh-TW': '開始 - 結束',
