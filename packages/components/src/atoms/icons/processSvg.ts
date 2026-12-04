@@ -92,6 +92,7 @@ function stripTokenColors(attrs: string): string {
     .replace(/\sstyle="[^"]*"/gi, '')
     .replace(/\s(stroke|fill)="#[^"]*"/gi, '')
     .replace(/\s(stroke|fill)-opacity="[^"]*"/gi, '')
+    .replace(/\sopacity="[^"]*"/gi, '')
     .replace(/\sstroke-width="[^"]*"/gi, '')
     .replace(/\svector-effect="[^"]*"/gi, '');
 }

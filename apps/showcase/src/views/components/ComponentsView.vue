@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
-import { EgSearchInput } from '@eds/desktop-components';
+import { EgSearchInput, EgSegmented } from '@eds/desktop-components';
+import { showcaseText } from '@/data/showcasePropLabels';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import ComponentsPageAnchors from '@/components/shared/ComponentsPageAnchors.vue';
 import { useShowcaseDisplayText } from '@/composables/useShowcaseDisplayText';
@@ -25,6 +26,9 @@ import {
   atomsGallerySearchPlaceholder,
   isAtomsGallerySearchSlug,
   provideAtomsGallerySearch,
+  provideCryptoGalleryKind,
+  cryptoGalleryKindFromIndex,
+  cryptoGalleryKindToIndex,
 } from '@/views/components/previews/atomsGallerySearch';
 import shared from '@/views/shared/showcase.module.css';
 import styles from './ComponentsView.module.css';
@@ -34,6 +38,21 @@ const { locale } = useShowcaseLocale();
 const i18n = useShowcaseI18n();
 const { display } = useShowcaseDisplayText();
 const gallerySearchQuery = provideAtomsGallerySearch();
+const cryptoGalleryKind = provideCryptoGalleryKind();
+
+const cryptoGalleryKindLabels = computed(() => [
+  showcaseText('Network', '网络'),
+  showcaseText('Crypto', '币种'),
+]);
+
+const cryptoGalleryKindIndex = computed({
+  get: () => cryptoGalleryKindToIndex(cryptoGalleryKind.value),
+  set: (index: number) => {
+    cryptoGalleryKind.value = cryptoGalleryKindFromIndex(index);
+  },
+});
+
+const isCryptoGalleryPage = computed(() => activeSlug.value === 'crypto');
 
 const activeSlug = computed(() => getComponentRouteSlug(route.path, route.params.slug));
 
@@ -94,6 +113,7 @@ const usesCompactDocPreview = computed(
 watch(activeSlug, () => {
   window.scrollTo(0, 0);
   gallerySearchQuery.value = '';
+  cryptoGalleryKind.value = 'Crypto';
 });
 </script>
 
@@ -105,6 +125,13 @@ watch(activeSlug, () => {
         :title="headerTitle"
         :lead="headerLead"
       >
+        <template v-if="isCryptoGalleryPage" #afterTitle>
+          <EgSegmented
+            v-model="cryptoGalleryKindIndex"
+            size="lg"
+            :labels="cryptoGalleryKindLabels"
+          />
+        </template>
         <template v-if="isGallerySearchPage" #afterLead>
           <div class="desktopTokens">
             <EgSearchInput

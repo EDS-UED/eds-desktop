@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { computed, provide, useSlots } from 'vue';
+import { computed, inject, provide, ref, useSlots } from 'vue';
+import {
+  WALLET_BALANCE_MASK_CARD,
+  WALLET_BALANCE_VISIBLE_KEY,
+} from './walletBalanceVisibilityContext';
 import { EgCrypto, type CryptoName } from '../../atoms/crypto';
 import { EgIcon } from '../../atoms/icons';
 import { EgCheckbox } from '../toggle';
@@ -14,7 +18,7 @@ import styles from './Flotation.module.css';
  * - symbol-text：前置 EgIcon + 文案
  * - image-text：前置图像/币种图标 + 文案（可带 Message）
  */
-export type FlotationBoxType = 'text' | 'symbol-text' | 'image-text';
+export type FlotationBoxType = 'text' | 'symbol-text' | 'image-text' | 'wallet-card';
 
 const props = withDefaults(
   defineProps<{
@@ -46,6 +50,10 @@ const props = withDefaults(
     labelWrap?: boolean;
     /** 行内嵌套 EgIconButton 等交互控件时用 div，避免 button 嵌套导致复制等点击失效。 */
     hostTag?: 'button' | 'div';
+    walletSignatureTag?: string;
+    walletShardActive?: boolean;
+    walletBalance?: string;
+    walletShardLabel?: string;
   }>(),
   {
     boxType: 'text',
@@ -69,8 +77,20 @@ const props = withDefaults(
     symbolIcon: 'eds-add',
     labelWrap: false,
     hostTag: 'button',
+    walletSignatureTag: undefined,
+    walletShardActive: true,
+    walletBalance: undefined,
+    walletShardLabel: 'Sharding',
   },
 );
+
+const isWalletCard = computed(() => props.boxType === 'wallet-card');
+
+const walletBalanceVisible = inject(WALLET_BALANCE_VISIBLE_KEY, ref(true));
+const walletBalanceDisplay = computed(() => {
+  if (!props.walletBalance) return '';
+  return walletBalanceVisible.value ? props.walletBalance : WALLET_BALANCE_MASK_CARD;
+});
 
 const emit = defineEmits<{
   click: [event: MouseEvent];
@@ -106,9 +126,10 @@ const leadingAsset = computed(() => props.symbolIcon);
 const leadingCryptoName = computed(() => leadingAsset.value as CryptoName);
 
 const itemClass = computed(() => [
-  styles.boxRoot,
-  props.labelWrap && styles.boxRootLabelWrap,
-  props.focused && styles.boxFocused,
+  isWalletCard.value ? styles.walletCardRoot : styles.boxRoot,
+  !isWalletCard.value && props.labelWrap && styles.boxRootLabelWrap,
+  !isWalletCard.value && props.focused && styles.boxFocused,
+  isWalletCard.value && props.focused && styles.walletCardFocused,
   props.disabled && styles.boxDisabled,
 ]);
 
@@ -142,6 +163,44 @@ function onKeydown(event: KeyboardEvent) {
     @click="onClick"
     @keydown="hostTag === 'div' ? onKeydown : undefined"
   >
+    <template v-if="isWalletCard">
+      <div :class="styles.walletCardInner">
+        <div :class="styles.walletCardTopRow">
+          <span :class="styles.walletCardTitleRow">
+            <span :class="['typography-body-small', styles.walletCardTitle]">{{ label }}</span>
+            <span v-if="walletSignatureTag?.trim()" :class="styles.walletCardTag">
+              <EgTag family="system" system-type="stroke-subtle" size="sm">
+                {{ walletSignatureTag }}
+              </EgTag>
+            </span>
+          </span>
+        </div>
+        <div :class="styles.walletCardMetaRow">
+          <span
+            :class="[
+              styles.walletCardShard,
+              walletShardActive ? styles.walletCardShardActive : styles.walletCardShardInactive,
+            ]"
+          >
+            <span class="typography-footnote">{{ walletShardLabel }}</span>
+            <span :class="styles.walletCardShardIcon">
+              <EgIcon
+                :name="walletShardActive ? 'eds-enable-fill' : 'eds-close-circle-fill'"
+                size="sm"
+                fit
+              />
+            </span>
+          </span>
+        </div>
+        <p
+          v-if="walletBalance"
+          :class="['typography-body-medium-strong', styles.walletCardBalance]"
+        >
+          {{ walletBalanceDisplay }}
+        </p>
+      </div>
+    </template>
+    <template v-else>
     <span
       v-if="showCheckbox || slots.checkbox"
       :class="styles.boxCheckbox"
@@ -222,5 +281,6 @@ function onKeydown(event: KeyboardEvent) {
         </span>
       </slot>
     </span>
+    </template>
   </component>
 </template>

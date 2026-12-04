@@ -49,6 +49,8 @@ const props = withDefaults(
     /** 打开时将 selectedIndex 对应项滚至列表可视区中间。 */
     selectedIndex?: number | null;
     scrollSelectedToCenter?: boolean;
+    /** 追加到浮层菜单外壳的类（如 eds-flotation-menu--wallet-picker）。 */
+    surfaceClass?: string;
   }>(),
   {
     panelKind: 'flotation',
@@ -64,6 +66,7 @@ const props = withDefaults(
     listScroll: false,
     selectedIndex: undefined,
     scrollSelectedToCenter: false,
+    surfaceClass: undefined,
   },
 );
 
@@ -192,6 +195,7 @@ defineExpose({
       useScrollableList && scrollable && 'eds-flotation-menu--scrollable-list',
       useStickyFooter && 'eds-flotation-menu--sticky-footer',
       showListHeader && 'eds-flotation-menu--list-header',
+      surfaceClass,
     ]"
     :panel-kind="panelKind"
     :panel-radius="panelRadius"

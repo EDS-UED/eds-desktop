@@ -15,6 +15,7 @@ import {
   SKID_AFFECTING_MAIN_KEY,
   SKID_PUSH_TRANSITION_MS,
   SKID_REQUEST_CLOSE_KEY,
+  SKID_SHIFT_KEY,
 } from '../../shared/skidContext';
 
 export type LayoutType = 'empty' | 'navigation' | 'module-menu' | 'free';
@@ -38,6 +39,22 @@ const skidAffectingMain = ref(Boolean(showSkid.value));
 provide(SKID_AFFECTING_MAIN_KEY, skidAffectingMain);
 provide(SKID_REQUEST_CLOSE_KEY, () => {
   showSkid.value = false;
+});
+
+const rootRef = ref<HTMLElement | null>(null);
+
+function readSkidPanelWidthPx(): number {
+  const root = rootRef.value;
+  if (!root) return 0;
+  const parsed = Number.parseFloat(
+    getComputedStyle(root).getPropertyValue('--eds-skid-panel-width'),
+  );
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+provide(SKID_SHIFT_KEY, {
+  open: computed(() => Boolean(showSkid.value)),
+  panelWidthPx: readSkidPanelWidthPx,
 });
 
 let skidReleaseTimer: ReturnType<typeof setTimeout> | undefined;
@@ -143,6 +160,7 @@ onUpdated(() => {
 
 <template>
   <div
+    ref="rootRef"
     class="eds-layout"
     :class="[styles.root, hasChromeOverlay && 'eds-layout-chrome-overlay']"
   >

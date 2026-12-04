@@ -4,10 +4,15 @@ import {
   nextTick,
   onBeforeUnmount,
   onMounted,
+  provide,
   ref,
   useSlots,
   watch,
 } from 'vue';
+import {
+  WALLET_BALANCE_ODOMETER_REPLAY_KEY,
+  WALLET_BALANCE_VISIBLE_KEY,
+} from './walletBalanceVisibilityContext';
 import {
   EgTooltip,
   type TooltipAlign,
@@ -108,6 +113,8 @@ const props = withDefaults(
     scrollSelectedToCenter?: boolean;
     /** 同组内仅允许一个浮层打开（如 DataList 行 More 菜单）。 */
     exclusiveGroup?: string;
+    /** 预置 Menu 外壳附加 class（如 Module Menu 钱包选择器）。 */
+    menuSurfaceClass?: string;
   }>(),
   {
     placement: 'bottom',
@@ -141,6 +148,7 @@ const props = withDefaults(
     openDelay: 0,
     closeDelay: 0,
     scrollSelectedToCenter: true,
+    menuSurfaceClass: undefined,
   },
 );
 
@@ -153,6 +161,10 @@ const emit = defineEmits<{
 }>();
 
 const slots = useSlots();
+const walletBalanceVisible = ref(true);
+const walletOdometerReplayKey = ref(0);
+provide(WALLET_BALANCE_VISIBLE_KEY, walletBalanceVisible);
+provide(WALLET_BALANCE_ODOMETER_REPLAY_KEY, walletOdometerReplayKey);
 const menuOpen = ref(false);
 const selectedIndex = ref<number | null>(props.selectedIndex ?? 0);
 const anchoredRef = ref<AnchoredApi | null>(null);
@@ -390,6 +402,9 @@ async function onOpen() {
     closeOtherFlotationExclusiveEntries(group, exclusiveEntryId.value);
   }
   menuOpen.value = true;
+  if (slots['menu-header']) {
+    walletOdometerReplayKey.value += 1;
+  }
   resolveSpacingTokens();
   syncTriggerSize();
   bindTriggerResizeObserver();
@@ -502,8 +517,12 @@ defineExpose({
           :show-divider="showMenuDivider"
           :show-add="showAdd"
           :add-label="addLabel"
+          :surface-class="menuSurfaceClass"
           @add="emit('add', $event)"
         >
+          <template v-if="slots['menu-header']" #header>
+            <slot name="menu-header" />
+          </template>
           <FlotationMenuItem
             v-for="(item, index) in resolvedItems"
             :key="`${item.label}-${index}`"
@@ -522,6 +541,10 @@ defineExpose({
             :show-message="item.showMessage"
             :message-text="item.messageText ?? '0'"
             :message-type="item.messageType ?? 'subtle'"
+            :wallet-signature-tag="item.walletSignatureTag"
+            :wallet-shard-active="item.walletShardActive"
+            :wallet-balance="item.walletBalance"
+            :wallet-shard-label="item.walletShardLabel"
             :symbol-icon="
               item.symbolIcon ??
               (item.boxType === 'image-text' ? 'eds-aave-aave' : 'eds-add')

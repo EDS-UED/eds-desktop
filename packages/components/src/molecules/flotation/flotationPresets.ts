@@ -20,6 +20,14 @@ export type FlotationMenuItemPreset = {
   messageText?: string;
   messageType?: MessageType;
   symbolIcon?: string;
+  /** `wallet-card`：签名模式 Tag 文案（如 Multi-sig）。 */
+  walletSignatureTag?: string;
+  /** `wallet-card`：分片是否就绪。 */
+  walletShardActive?: boolean;
+  /** `wallet-card`：余额展示（已格式化）。 */
+  walletBalance?: string;
+  /** `wallet-card`：分片状态文案。 */
+  walletShardLabel?: string;
 };
 
 export function createDefaultFlotationPresetItems(

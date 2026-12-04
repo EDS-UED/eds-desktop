@@ -401,11 +401,31 @@ export const flotationTriggerOverviewDropdownControls: DocCustomizeControl[] = [
   },
 ];
 
+const flotationTriggerModuleMenuTagControls: DocCustomizeControl[] = [
+  { kind: 'boolean', key: 'showTag', label: showcaseText('Show label.', '显示标签'), row: 1 },
+  {
+    kind: 'text',
+    key: 'tagText',
+    label: showcaseText('Tag copy.', '标签文案'),
+    row: 2,
+    visibleWhen: (s) => Boolean(s.showTag),
+  },
+  {
+    kind: 'select',
+    key: 'tagStatus',
+    label: showcaseText('TagStatus', '标签状态'),
+    row: 2,
+    options: [...flotationTagStatusOptions],
+    visibleWhen: (s) => Boolean(s.showTag),
+  },
+];
+
 /** 纵览页 EgFlotation — 模块菜单标题触发器 */
 export const flotationTriggerOverviewModuleMenuControls: DocCustomizeControl[] = [
   { kind: 'text', key: 'triggerLabel', label: showcaseText('Copy', '文案'), row: 0 },
   { kind: 'boolean', key: 'showReddot', label: showcaseText('Show red dots', '显示红点'), row: 0 },
   { kind: 'boolean', key: 'disabled', label: showcaseText('Disabled', '禁用'), row: 0 },
+  ...flotationTriggerModuleMenuTagControls,
 ];
 
 /** Menu — 宽/高；自定义宽度时可选对齐；主轴默认 spacing-025，offset 可定制；crossAxisOffset 可定制 */
@@ -858,12 +878,32 @@ type FlotationComboTriggerSlot = {
   hasAnyItemReddot?: boolean;
 };
 
+function resolveFlotationTriggerTagProps(
+  state: Record<string, unknown>,
+  selectedItem: FlotationComboTriggerSlot['selectedItem'],
+): Pick<Record<string, unknown>, 'showTag' | 'tagText' | 'tagStatus'> {
+  const customizeShowTag = Boolean(state.showTag);
+  const itemShowTag = selectedItem ? Boolean(selectedItem.showTag) : false;
+  const showTag = customizeShowTag || itemShowTag;
+
+  return {
+    showTag,
+    tagText: customizeShowTag
+      ? String(state.tagText ?? 'Tag')
+      : (selectedItem?.tag ?? String(state.tagText ?? 'Tag')),
+    tagStatus: customizeShowTag
+      ? (state.tagStatus ?? 'danger')
+      : (selectedItem?.tagStatus ?? state.tagStatus ?? 'danger'),
+  };
+}
+
 /** EgFlotation #trigger 插槽：标准下拉框 / 模块菜单标题。 */
 export function resolveFlotationComboTriggerProps(
   state: Record<string, unknown>,
   slot: FlotationComboTriggerSlot = {},
 ): Record<string, unknown> {
   const selectedItem = slot.selectedItem ?? null;
+  const tagProps = resolveFlotationTriggerTagProps(state, selectedItem);
 
   if (isFlotationTriggerModuleMenuKind(state)) {
     return {
@@ -880,6 +920,7 @@ export function resolveFlotationComboTriggerProps(
           ? Boolean(slot.hasAnyItemReddot)
           : Boolean(state.showReddot),
       disabled: Boolean(state.disabled),
+      ...tagProps,
       ...(slot.expanded !== undefined ? { expanded: slot.expanded } : {}),
     };
   }
@@ -893,9 +934,7 @@ export function resolveFlotationComboTriggerProps(
     showSymbol: Boolean(state.showSymbol),
     symbolIcon: String(state.symbolIcon ?? 'eds-coin-btc'),
     symbolPosition: state.symbolPosition === 'trailing' ? 'trailing' : 'leading',
-    showTag: selectedItem ? Boolean(selectedItem.showTag) : Boolean(state.showTag),
-    tagText: selectedItem?.tag ?? String(state.tagText ?? 'Tag'),
-    tagStatus: selectedItem?.tagStatus ?? state.tagStatus ?? 'danger',
+    ...tagProps,
     showMessage: Boolean(state.showMessage),
     messageText: String(state.messageText ?? '0'),
     messageType: state.messageType ?? 'brand',
@@ -921,8 +960,7 @@ export function buildFlotationComboTriggerSlotSnippet(
       .replace(/\\/g, '\\\\')
       .replace(/"/g, '\\"');
 
-    return [
-      `${indent}<template #trigger="${triggerSlotBindings}">`,
+    const moduleMenuTriggerLines = [
       `${triggerSlotIndent}<EgFlotationTrigger`,
       `${triggerSlotIndent}  module-menu-title`,
       `${triggerSlotIndent}  trigger-style="text"`,
@@ -930,7 +968,19 @@ export function buildFlotationComboTriggerSlotSnippet(
       `${triggerSlotIndent}  :label="selectedItem?.label ?? '${labelDefault}'"`,
       `${triggerSlotIndent}  :show-reddot="hasAnyItemReddot"`,
       `${triggerSlotIndent}  :expanded="expanded"`,
-      `${triggerSlotIndent}/>`,
+    ];
+    if (Boolean(state.showTag)) {
+      moduleMenuTriggerLines.push(
+        `${triggerSlotIndent}  :show-tag="selectedItem ? Boolean(selectedItem.showTag) : true"`,
+        `${triggerSlotIndent}  :tag-text="selectedItem?.tag ?? '${String(state.tagText ?? 'Tag').replace(/"/g, '\\"')}'"`,
+        `${triggerSlotIndent}  tag-status="${String(state.tagStatus ?? 'danger')}"`,
+      );
+    }
+    moduleMenuTriggerLines.push(`${triggerSlotIndent}/>`);
+
+    return [
+      `${indent}<template #trigger="${triggerSlotBindings}">`,
+      ...moduleMenuTriggerLines,
       `${indent}</template>`,
     ].join('\n');
   }
@@ -1250,6 +1300,9 @@ export const flotationTriggerModuleMenuCustomizeControls: DocCustomizeControl[] 
   { kind: 'boolean', key: 'showReddot', label: showcaseText('Show red dots', '显示红点'), row: 0 },
   { kind: 'boolean', key: 'disabled', label: showcaseText('Disabled', '禁用'), row: 0 },
   { kind: 'boolean', key: 'expanded', label: showcaseText('Expand State', '展开态'), row: 0 },
+  { ...flotationTriggerModuleMenuTagControls[0]!, row: 0 },
+  { ...flotationTriggerModuleMenuTagControls[1]!, row: 1 },
+  { ...flotationTriggerModuleMenuTagControls[2]!, row: 1 },
 ];
 
 function withCustomizeRow(
@@ -1356,10 +1409,13 @@ export function buildFlotationTriggerInnerSnippet(state: Record<string, unknown>
         moduleMenuTitle: true,
         triggerStyle: 'text',
         widthMode: 'trigger',
-        label: state.label,
+        label: state.label ?? state.triggerLabel,
         showReddot: state.showReddot,
         disabled: state.disabled,
         expanded: state.expanded,
+        showTag: state.showTag,
+        tagText: state.tagText,
+        tagStatus: state.tagStatus,
       },
       {
         defaults: {

@@ -34,6 +34,47 @@ export type CregisModuleMenuPresetTitle =
   | CregisModuleMenuBusinessTitle
   | 'WaaS (Order)';
 
+/** Cregis Wallet — 业务定稿菜单（与 Showcase 复制提示词一致）。 */
+const cregisWalletModuleMenuGroups: ModuleMenuPresetGroup[] = [
+  {
+    items: [
+      { label: 'Assets', icon: 'eds-coin-btc' },
+      { label: 'Send', icon: 'eds-arrow-up' },
+      { label: 'Receive', icon: 'eds-arrow-down' },
+    ],
+  },
+  {
+    title: 'Records',
+    items: [
+      {
+        label: 'Transaction Record',
+        icon: 'eds-convert',
+        tier: 2,
+        subitems: [
+          { label: 'History', icon: 'eds-text-journal' },
+          { label: 'Processing', icon: 'eds-clocks' },
+        ],
+      },
+      {
+        label: 'Collection Record',
+        icon: 'eds-gather',
+        tier: 2,
+        subitems: [
+          { label: 'History', icon: 'eds-text-journal' },
+          { label: 'Processing', icon: 'eds-clocks' },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Management',
+    items: [
+      { label: 'Address', icon: 'eds-address-books' },
+      { label: 'Wallet Settings', icon: 'eds-gear' },
+    ],
+  },
+];
+
 const cregisTasksModuleMenuGroups: ModuleMenuPresetGroup[] = [
   {
     title: 'To Do',
@@ -260,6 +301,7 @@ export const cregisWaasModuleMenuGroups: ModuleMenuPresetGroup[] = [
 export const cregisModuleMenuByTitle: Partial<
   Record<CregisModuleMenuPresetTitle, ModuleMenuPresetGroup[]>
 > = {
+  Wallet: cregisWalletModuleMenuGroups,
   Tasks: cregisTasksModuleMenuGroups,
   WaaS: cregisWaasModuleMenuGroups,
   'WaaS (Order)': cregisWaasOrderModuleMenuGroups,

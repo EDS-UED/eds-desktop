@@ -2,15 +2,18 @@
 import { computed } from 'vue';
 import { EgAvatar } from '../../atoms/avatar';
 import { EgIcon } from '../../atoms/icons';
+import { EgTag } from '../../molecules/tag';
 import EgFlotation from '../../molecules/flotation/Flotation.vue';
+import FlotationWalletTotalHeader from '../../molecules/flotation/FlotationWalletTotalHeader.vue';
 import EgModuleMenuTrigger from '../../molecules/flotation/ModuleMenuTrigger.vue';
 import EgModuleMenu from './ModuleMenu.vue';
 import EgModuleMenuGroup from './ModuleMenuGroup.vue';
 import EgModuleMenuItem from './ModuleMenuItem.vue';
 import type { FlotationMenuItemPreset } from '../../molecules/flotation/flotationPresets';
 import {
-  cregisModuleMenuTitleFlotationItems,
-  cregisModuleMenuTitleFlotationProps,
+  formatCregisWalletFlotationTotalAmount,
+  getCregisModuleMenuTitleFlotationItems,
+  getCregisModuleMenuTitleFlotationProps,
   defaultModuleMenuBusinessTitleForScenario,
   getModuleMenuGroups,
   moduleMenuBusinessTitleUsesFlotationTitle,
@@ -79,19 +82,39 @@ const menuTitle = computed(() =>
   ),
 );
 
+const usesWalletTitleMenu = computed(
+  () => props.scenario === 'cregis' && moduleTitle.value === 'Wallet',
+);
+
+const walletFlotationSourceItems = computed(() =>
+  props.titleFlotationItems ?? getCregisModuleMenuTitleFlotationItems(moduleTitle.value),
+);
+
+const walletTotalAmount = computed(() =>
+  formatCregisWalletFlotationTotalAmount(walletFlotationSourceItems.value),
+);
+
 const flotationItems = computed(() => {
-  const items = props.titleFlotationItems ?? cregisModuleMenuTitleFlotationItems;
-  return items.map((item) => ({
+  return walletFlotationSourceItems.value.map((item) => ({
     ...item,
+    label: t(item.label),
     tag: item.tag ? t(item.tag) : item.tag,
     modeTag: item.modeTag ? t(item.modeTag) : item.modeTag,
+    walletSignatureTag: item.walletSignatureTag ? t(item.walletSignatureTag) : item.walletSignatureTag,
+    walletShardLabel: item.walletShardLabel ? t(item.walletShardLabel) : item.walletShardLabel,
+    walletBalance: item.walletBalance ? t(item.walletBalance) : item.walletBalance,
   }));
 });
 
-const flotationProps = computed(() => ({
-  ...cregisModuleMenuTitleFlotationProps,
-  addLabel: t(cregisModuleMenuTitleFlotationProps.addLabel),
-}));
+const flotationProps = computed(() => {
+  const preset = getCregisModuleMenuTitleFlotationProps(moduleTitle.value);
+  const { menuSurfaceClass, addLabel, ...flotationBind } = preset;
+  return {
+    ...flotationBind,
+    menuSurfaceClass,
+    addLabel: t(addLabel),
+  };
+});
 </script>
 
 <template>
@@ -110,6 +133,14 @@ const flotationProps = computed(() => ({
         @item-click="(_item, index) => emit('titleFlotationItemSelect', _item.label, index)"
         @add="emit('titleAdd')"
       >
+        <template v-if="usesWalletTitleMenu" #menu-header>
+          <FlotationWalletTotalHeader
+            :label="t('Total Assets')"
+            :amount="t(walletTotalAmount)"
+            :hide-balance-label="t('Hide balance valuation')"
+            :show-balance-label="t('Show balance valuation')"
+          />
+        </template>
         <template #trigger="{ expanded, selectedItem, hasAnyItemReddot }">
           <EgModuleMenuTrigger
             trigger-style="text"
@@ -117,7 +148,16 @@ const flotationProps = computed(() => ({
             :label="selectedItem?.label ?? menuTitle"
             :show-reddot="hasAnyItemReddot"
             :expanded="expanded"
-          />
+          >
+            <template
+              v-if="usesWalletTitleMenu && selectedItem?.walletSignatureTag?.trim()"
+              #tag
+            >
+              <EgTag family="system" system-type="stroke-subtle" size="sm">
+                {{ selectedItem.walletSignatureTag }}
+              </EgTag>
+            </template>
+          </EgModuleMenuTrigger>
         </template>
       </EgFlotation>
     </template>

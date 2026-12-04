@@ -26,6 +26,8 @@ export type FilterCurrencyPreset = {
 export const FILTER_CURRENCY_PICKER_WIDTH = 280;
 /** 多链级联网络子菜单固定宽。 */
 export const FILTER_CURRENCY_CASCADE_PICKER_WIDTH = 248;
+/** 级联子菜单 hover：跨越触发行与侧栏面板间隙时延后关闭。 */
+export const FILTER_CURRENCY_CASCADE_HOVER_CLOSE_DELAY_MS = 150;
 export const FILTER_CURRENCY_PICKER_HEIGHT = FILTER_DROPDOWN_MAX_HEIGHT;
 /** 多链级联网络子菜单：随内容增高，上限 496px。 */
 export const FILTER_CURRENCY_CASCADE_PICKER_HEIGHT = 496;
@@ -38,11 +40,12 @@ export const FILTER_CURRENCY_NETWORK_OPTIONS: readonly FilterCurrencyNetwork[] =
   { key: 'tron-trc20', label: 'Tron', cryptoName: 'eds-trx-tron' },
   { key: 'sol', label: 'Solana', cryptoName: 'eds-sol-solana' },
   { key: 'avax-c', label: 'Avalanche C', cryptoName: 'eds-avax-avalanche' },
-  { key: 'near', label: 'Near', cryptoName: 'eds-near-near protocol' },
+  { key: 'stellar', label: 'Stellar', cryptoName: 'Stellar' },
+  { key: 'xrp-ledger', label: 'XRP Ledger', cryptoName: 'XRP Ledger' },
   { key: 'linea', label: 'Linea Mainnet', cryptoName: 'Linea Mainnet' },
   { key: 'sei', label: 'Sei', cryptoName: 'Sei' },
   { key: 'ton', label: 'The Open Network', cryptoName: 'The Open Network' },
-  { key: 'base', label: 'Base', cryptoName: 'Ethereum Mainnet' },
+  { key: 'base', label: 'Base', cryptoName: 'Base' },
   { key: 'bsc', label: 'BNB Smart Chain', cryptoName: 'eds-bnb-binance coin' },
   { key: 'unichain', label: 'Unichain', cryptoName: 'Unichain' },
   { key: 'arb', label: 'Arbitrum One', cryptoName: 'Arbitrum One' },
@@ -62,8 +65,8 @@ const CURRENCY_ROW_PRESETS: readonly CurrencyRowPreset[] = [
   { symbol: 'ZEC', cryptoName: 'eds-zec-zcash' },
   { symbol: 'AAVE', cryptoName: 'eds-aave-aave' },
   { symbol: 'MNT', cryptoName: 'eds-mnt-mantle' },
-  { symbol: 'GBG', cryptoName: 'eds-bgb-bitget token' },
-  { symbol: '1INCH', cryptoName: 'eds-1inch-1inch network' },
+  { symbol: 'XRP', cryptoName: 'eds-xrp-xrp-ledger' },
+  { symbol: 'XLM', cryptoName: 'eds-xlm-stellar' },
   { symbol: 'DEEP', cryptoName: 'eds-deep-deepbook protocol' },
 ];
 

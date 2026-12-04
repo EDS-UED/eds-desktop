@@ -26,7 +26,7 @@ import {
   isElementTextOverflowing,
   isTextWiderThanContainers,
 } from '../../utils/overflowTextMeasure';
-import EgTooltip, { type TooltipTrigger } from './AnchoredTooltip.vue';
+import EgTooltip, { type TooltipPlacement, type TooltipTrigger } from './AnchoredTooltip.vue';
 import styles from './TextOverflowTooltip.module.css';
 import {
   COPYABLE_OVERFLOW_MENU_CLASS,
@@ -43,6 +43,8 @@ const props = withDefaults(
   defineProps<{
     tooltipText?: string;
     trigger?: TooltipTrigger;
+    /** 浮层主轴方位；下方紧邻可交互行时用 `top`，避免面板遮挡下一行。 */
+    placement?: TooltipPlacement;
     targetTone?: TextOverflowTooltipTargetTone;
     panelScopeClass?: string;
     menuTextClass?: string | string[];
@@ -70,6 +72,7 @@ const props = withDefaults(
   }>(),
   {
     trigger: 'hover',
+    placement: 'bottom',
     targetTone: 'primary',
     panelScopeClass: '',
     menuTextClass: undefined,
@@ -355,7 +358,7 @@ async function onTooltipCopy(event: Event) {
   <span v-if="showMenuFlotation" ref="hostRef" :class="hostClasses">
     <EgFlotation
       :trigger="trigger"
-      placement="bottom"
+      :placement="placement"
       align="start"
       :open-delay="FLOTATION_OVERFLOW_OPEN_DELAY"
       :close-delay="FLOTATION_OVERFLOW_CLOSE_DELAY"
@@ -500,7 +503,7 @@ async function onTooltipCopy(event: Event) {
       :disabled="tooltipDisabled"
       :trigger="trigger"
       panel-kind="flotation"
-      placement="bottom"
+      :placement="placement"
       align="start"
       width-mode="adaptive"
       :max-width="maxWidth"

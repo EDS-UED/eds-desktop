@@ -10,18 +10,23 @@ import {
 } from '@eds/desktop-components';
 import shared from '@/views/shared/showcase.module.css';
 import styles from '../ComponentsView.module.css';
-import { useAtomsGallerySearch } from './atomsGallerySearch';
+import { useAtomsGallerySearch, useCryptoGalleryKind } from './atomsGallerySearch';
 
 const registeredCryptoNames = computed(() =>
   cryptoNames.filter((name) => Boolean(getProcessedCrypto(name))),
 );
 
 const query = useAtomsGallerySearch();
+const galleryKind = useCryptoGalleryKind();
 
 const filteredCryptoNames = computed(() => {
   const q = query.value.trim().toLowerCase();
-  if (!q) return registeredCryptoNames.value;
-  return registeredCryptoNames.value.filter((name) => name.toLowerCase().includes(q));
+  const kind = galleryKind.value;
+  return registeredCryptoNames.value.filter((name) => {
+    if (resolveCryptoAssetKind(name) !== kind) return false;
+    if (!q) return true;
+    return name.toLowerCase().includes(q);
+  });
 });
 
 const filteredCryptoEntries = computed(() =>

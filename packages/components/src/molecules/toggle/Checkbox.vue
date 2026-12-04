@@ -52,10 +52,10 @@ function toggle() {
     @click="toggle"
   >
     <span v-if="state === 'unchecked'" :class="[styles.iconLayer, styles.hoverPreviewTick]" aria-hidden="true">
-      <EgIcon name="oval-tick-mini" size="sm" fit />
+      <EgIcon name="eds-tick-mini" size="sm" fit />
     </span>
     <span v-if="state === 'checked'" :class="styles.iconLayer" aria-hidden="true">
-      <EgIcon name="oval-tick-mini" size="sm" fit />
+      <EgIcon name="eds-tick-mini" size="sm" fit />
     </span>
     <span v-else-if="state === 'indeterminate'" :class="styles.iconLayer" aria-hidden="true">
       <EgIcon name="eds-reduction-mini" size="sm" fit />

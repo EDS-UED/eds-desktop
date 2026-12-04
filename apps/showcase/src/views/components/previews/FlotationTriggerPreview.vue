@@ -105,6 +105,9 @@ const triggerProps = computed<FlotationTriggerBindings>(() => {
       showReddot: Boolean(customize.showReddot),
       disabled: Boolean(customize.disabled),
       expanded: Boolean(customize.expanded),
+      showTag: Boolean(customize.showTag),
+      tagText: String(customize.tagText),
+      tagStatus: customize.tagStatus as TagStatus,
     };
   }
 

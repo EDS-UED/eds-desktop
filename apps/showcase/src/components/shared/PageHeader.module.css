@@ -13,11 +13,24 @@
   background: var(--box-page);
 }
 
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
 .title {
   margin: 0;
   font-size: var(--eds-display-size);
   line-height: var(--eds-display-line-height);
   font-weight: var(--eds-display-weight);
+}
+
+.afterTitle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
 }
 
 .lead {

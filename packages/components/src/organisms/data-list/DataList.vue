@@ -32,7 +32,11 @@ import {
   DATA_LIST_FLEX_RESERVE_PX,
 } from './useResponsiveColumns';
 import { useVirtualRows } from './useVirtualRows';
-import { SKID_AFFECTING_MAIN_KEY } from '../../shared/skidContext';
+import {
+  SKID_AFFECTING_MAIN_KEY,
+  SKID_PUSH_TRANSITION_MS,
+  SKID_SHIFT_KEY,
+} from '../../shared/skidContext';
 import {
   closeAllAnchoredTooltips,
   closeBarBlockingAnchoredTooltips,
@@ -131,8 +135,14 @@ const slots = useSlots() as {
 };
 
 const layoutSkidAffecting = inject(SKID_AFFECTING_MAIN_KEY, null);
+const layoutSkidShift = inject(SKID_SHIFT_KEY, null);
+// 列集合跟随 Skid 的即时开合：关闭时若沿用 affecting（推动结束才释放），操作列会在动效结束后
+// 再插回来，触发第二次列宽过渡。
 const effectiveSkidOpen = computed(() =>
-  Boolean(layoutSkidAffecting?.value || props.skidOpen),
+  Boolean(
+    (layoutSkidShift ? layoutSkidShift.open.value : layoutSkidAffecting?.value)
+      || props.skidOpen,
+  ),
 );
 
 const tableWrapperRef = ref<HTMLElement | null>(null);
@@ -461,9 +471,18 @@ const selectModeSlotIndices = computed(() => visibleSlotsForSelectOffset(SELECT_
 /** 常态可容纳的列，恒为多选停态列集的超集。 */
 const idleSlotIndices = computed(() => visibleSlotsForSelectOffset(0));
 
-// 常态列集始终驻留。多选容纳不下的列只把 <col> 宽度过渡到 0，不卸载对应业务单元格；
+/** 不扣除 Skid 的常态列集：Skid 打开时操作列仍驻留（宽度为 0），开合时随主区推动过渡。 */
+const residentSlotIndices = computed(() =>
+  getVisibleColumnSlotIndices(buildColumnMetas(), size.value.width, {
+    clientViewportWidth: clientViewportWidth.value,
+    skidOpen: false,
+    selectOffsetPx: 0,
+  }),
+);
+
+// 常态列集始终驻留。多选 / Skid 容纳不下的列只把 <col> 宽度过渡到 0，不卸载对应业务单元格；
 // 因而退出点击后没有重组件挂载，也没有 Vue 逐帧整表更新。
-const visibleSlotIndices = idleSlotIndices;
+const visibleSlotIndices = residentSlotIndices;
 
 const visibleColumnNodes = computed(() => {
   const visible = new Set(visibleSlotIndices.value);
@@ -797,6 +816,48 @@ function setSelectMode(enabled: boolean) {
 
 let selectLayoutTimer: ReturnType<typeof setTimeout> | undefined;
 
+/**
+ * Skid 推动期间主区宽度逐帧变化，而 ResizeObserver 有防抖，只会在推动结束后才更新列宽，
+ * 列宽与主区脱节（先被拉宽、停顿、再缩回）。推动开始时直接把容器宽度置为终态，
+ * `.layoutColumn` 与 `.tableSkidShift` 的 shift 过渡与主区同时长同曲线；期间忽略 ResizeObserver，结束后按实测校准。
+ */
+const skidShiftAnimating = ref(false);
+let skidShiftTimer: ReturnType<typeof setTimeout> | undefined;
+
+function measureTableWrapperSize() {
+  const wrapper = tableWrapperRef.value;
+  if (!wrapper) return;
+  size.value = { width: wrapper.clientWidth, height: wrapper.clientHeight };
+}
+
+watch(
+  () => layoutSkidShift?.open.value,
+  (open, previous) => {
+    if (!layoutSkidShift || open === undefined || previous === undefined || open === previous) {
+      return;
+    }
+    const panelWidth = layoutSkidShift.panelWidthPx();
+    const reducedMotion =
+      typeof window !== 'undefined'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!size.value.width || panelWidth <= 0 || reducedMotion) return;
+
+    if (skidShiftTimer !== undefined) clearTimeout(skidShiftTimer);
+    size.value = {
+      width: Math.max(0, size.value.width + (open ? -panelWidth : panelWidth)),
+      height: size.value.height,
+    };
+    skidShiftAnimating.value = true;
+    skidShiftTimer = window.setTimeout(() => {
+      skidShiftAnimating.value = false;
+      skidShiftTimer = undefined;
+      // 主区过渡常晚一帧起步，此刻可能仍在收尾；防抖仍挂起时交给 ResizeObserver 取最终宽度，
+      // 否则这里量到的是中间值，表格会短暂宽于主区。
+      if (resizeDebounceTimer === undefined) measureTableWrapperSize();
+    }, SKID_PUSH_TRANSITION_MS);
+  },
+);
+
 function startSelectLayoutTransition() {
   if (selectLayoutTimer !== undefined) clearTimeout(selectLayoutTimer);
   const reducedMotion =
@@ -915,6 +976,8 @@ onMounted(() => {
   resizeObserver = new ResizeObserver((entries) => {
     if (resizeDebounceTimer !== undefined) clearTimeout(resizeDebounceTimer);
     resizeDebounceTimer = window.setTimeout(() => {
+      resizeDebounceTimer = undefined;
+      if (skidShiftAnimating.value) return;
       const entry = entries[0];
       size.value = {
         width: entry.contentRect.width,
@@ -945,6 +1008,7 @@ onBeforeUnmount(() => {
   if (viewportResizeTimer !== undefined) clearTimeout(viewportResizeTimer);
   resizeObserver?.disconnect();
   if (selectLayoutTimer !== undefined) clearTimeout(selectLayoutTimer);
+  if (skidShiftTimer !== undefined) clearTimeout(skidShiftTimer);
   if (initingTimer !== undefined) clearTimeout(initingTimer);
   if (loadingTimer !== undefined) clearTimeout(loadingTimer);
   if (resizeDebounceTimer !== undefined) clearTimeout(resizeDebounceTimer);
@@ -1121,7 +1185,11 @@ function onTableScroll(event: Event) {
         }"
         aria-hidden="true"
       />
-      <table :key="tableKey" :class="styles.table" :style="{ width: tableLayoutWidthCss }">
+      <table
+        :key="tableKey"
+        :class="[styles.table, skidShiftAnimating && styles.tableSkidShift]"
+        :style="{ width: tableLayoutWidthCss }"
+      >
         <colgroup>
           <col
             :class="styles.layoutColumn"

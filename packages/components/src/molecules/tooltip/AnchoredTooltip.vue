@@ -280,8 +280,16 @@ function onTriggerEnter() {
 
 function onTriggerLeave(event: MouseEvent) {
   const related = event.relatedTarget;
-  if (related instanceof Node && isDismissSafeTarget(related)) {
-    return;
+  if (related instanceof Node) {
+    if (isDismissSafeTarget(related)) {
+      return;
+    }
+    if (floatingRef.value?.contains(related)) {
+      return;
+    }
+    if (isHoverLeaveIntoNestedLayer(related)) {
+      return;
+    }
   }
   scheduleClose();
 }
@@ -292,8 +300,16 @@ function onFloatingEnter() {
 
 function onFloatingLeave(event: MouseEvent) {
   const related = event.relatedTarget;
-  if (related instanceof Node && isDismissSafeTarget(related)) {
-    return;
+  if (related instanceof Node) {
+    if (isDismissSafeTarget(related)) {
+      return;
+    }
+    if (triggerRef.value?.contains(related)) {
+      return;
+    }
+    if (isHoverLeaveIntoNestedLayer(related)) {
+      return;
+    }
   }
   scheduleClose();
 }
@@ -358,16 +374,37 @@ function isDismissSafeTarget(node: Node | null): boolean {
   return Boolean(node.closest(DISMISS_SAFE_SELECTOR));
 }
 
+const NESTED_LAYER_SELECTORS = [
+  '.eds-crypto-address-tooltip-menu',
+  '.eds-flotation-menu',
+  '.eds-flotation',
+] as const;
+
+function resolveNestedLayer(target: Node): Element | null {
+  if (!(target instanceof Element)) {
+    return null;
+  }
+  for (const selector of NESTED_LAYER_SELECTORS) {
+    const layer = target.closest(selector);
+    if (layer) return layer;
+  }
+  return null;
+}
+
 /** 嵌套 Teleport 浮层（地址 Menu、Flotation 下拉等）；交互时不应关闭外层 click Popover。 */
 function isInsideNestedTeleportedLayer(target: Node): boolean {
-  if (!(target instanceof Element)) {
-    return false;
-  }
-  return Boolean(
-    target.closest('.eds-crypto-address-tooltip-menu')
-    || target.closest('.eds-flotation-menu')
-    || target.closest('.eds-flotation'),
-  );
+  return resolveNestedLayer(target) !== null;
+}
+
+/**
+ * hover 离开：命中层若包含本 trigger（如 Flotation 触发行内的 hover 地址），
+ * 是外层页面而非嵌套子层，须正常关闭。
+ */
+function isHoverLeaveIntoNestedLayer(target: Node): boolean {
+  const layer = resolveNestedLayer(target);
+  if (!layer) return false;
+  const trigger = triggerRef.value;
+  return !(trigger && layer.contains(trigger));
 }
 
 function onDocumentPointerDown(event: PointerEvent) {

@@ -23,3 +23,28 @@ export function isAtomsGallerySearchSlug(slug: string): slug is AtomsGallerySear
 export function atomsGallerySearchPlaceholder(slug: AtomsGallerySearchSlug): string {
   return slug === 'crypto' ? '例如 eds-eth-ethereum' : '例如 eds-add 或 锁';
 }
+
+export type CryptoGalleryAssetKind = 'Network' | 'Crypto';
+
+const cryptoGalleryKindKey: InjectionKey<Ref<CryptoGalleryAssetKind>> = Symbol(
+  'cryptoGalleryKind',
+);
+
+/** EgCrypto 画廊页头分段：0 → Network，1 → Crypto。 */
+export function provideCryptoGalleryKind() {
+  const kind = ref<CryptoGalleryAssetKind>('Crypto');
+  provide(cryptoGalleryKindKey, kind);
+  return kind;
+}
+
+export function useCryptoGalleryKind() {
+  return inject(cryptoGalleryKindKey, ref<CryptoGalleryAssetKind>('Crypto'));
+}
+
+export function cryptoGalleryKindFromIndex(index: number): CryptoGalleryAssetKind {
+  return index === 0 ? 'Network' : 'Crypto';
+}
+
+export function cryptoGalleryKindToIndex(kind: CryptoGalleryAssetKind): number {
+  return kind === 'Network' ? 0 : 1;
+}

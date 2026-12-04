@@ -144,6 +144,11 @@
   transition: width var(--motion-duration-shift) var(--motion-easing-standard);
 }
 
+/* 表宽含 flex 预留（大于列宽和），Skid 推动期间须与列、主区同步过渡，否则终点跳一截预留宽度。 */
+.tableSkidShift {
+  transition: width var(--motion-duration-shift) var(--motion-easing-standard);
+}
+
 .body {
   position: relative;
 }
@@ -386,6 +391,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .layoutColumn,
+  .tableSkidShift,
   .headerSelect,
   .cellSelect {
     transition: none;

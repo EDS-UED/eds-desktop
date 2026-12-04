@@ -51,7 +51,12 @@ onBeforeUnmount(() => {
     ref="headerRef"
     :class="[styles.header, isScrolled && styles.headerScrolled]"
   >
-    <h1 :class="styles.title">{{ title }}</h1>
+    <div :class="styles.titleRow">
+      <h1 :class="styles.title">{{ title }}</h1>
+      <div v-if="$slots.afterTitle" :class="styles.afterTitle">
+        <slot name="afterTitle" />
+      </div>
+    </div>
     <p v-if="lead" :class="styles.lead">{{ lead }}</p>
     <div v-if="$slots.afterLead" :class="styles.afterLead">
       <slot name="afterLead" />

@@ -38,14 +38,22 @@ export const DEFAULT_UDUN_MODULE_MENU_BUSINESS_TITLE: UdunModuleMenuBusinessTitl
 
 /** Cregis：已在 `cregisModuleMenuByTitle` 单独维护菜单组数据的模块。 */
 export const cregisModuleMenuBusinessTitlesWithMenuPreset: readonly CregisModuleMenuBusinessTitle[] =
-  ['Tasks', 'Payment Engine', 'Risk Control', 'Manage', 'Notifications', 'Account Settings'];
+  [
+    'Wallet',
+    'Tasks',
+    'Payment Engine',
+    'Risk Control',
+    'Manage',
+    'Notifications',
+    'Account Settings',
+  ];
 
 /** UDun：已在 `udunModuleMenuByTitle` 单独维护菜单组数据的模块。 */
 export const udunModuleMenuBusinessTitlesWithMenuPreset: readonly UdunModuleMenuBusinessTitle[] = [];
 
 /** Cregis：标题走 EgFlotation Combo（模块菜单下拉标题）。 */
 export const cregisModuleMenuBusinessTitlesWithFlotationTitle: readonly CregisModuleMenuBusinessTitle[] =
-  ['WaaS', 'Payment Engine'];
+  ['Wallet', 'WaaS', 'Payment Engine'];
 
 /** UDun：标题走 EgFlotation Combo（暂无；按需扩展）。 */
 export const udunModuleMenuBusinessTitlesWithFlotationTitle: readonly UdunModuleMenuBusinessTitle[] =

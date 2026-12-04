@@ -22,6 +22,7 @@ import type { TooltipAlign, TooltipPlacement, TooltipTrigger } from '../../molec
 import type { EgFilterCascadePlacement, EgFilterFieldSelectionMode } from './types';
 import { FILTER_SELECT_PLACEHOLDER } from './types';
 import {
+  FILTER_CURRENCY_CASCADE_HOVER_CLOSE_DELAY_MS,
   FILTER_CURRENCY_CASCADE_PICKER_HEIGHT,
   FILTER_CURRENCY_CASCADE_PICKER_WIDTH,
   FILTER_CURRENCY_PICKER_HEIGHT,
@@ -398,6 +399,10 @@ function showOptionParentMessage(option: FilterCurrencyPreset): boolean {
 }
 
 function getOptionParentMessageText(option: FilterCurrencyPreset): string {
+  // Module Menu 工具栏单选：父行徽标固定为可选网络总数，不因已选 1 条网络变成「1」。
+  if (!isMulti.value && props.moduleMenuTitle) {
+    return String(getOptionParentNetworkTotalCount(option));
+  }
   const selected = getOptionParentSelectedNetworkCount(option);
   if (selected > 0) return String(selected);
   return String(getOptionParentNetworkTotalCount(option));
@@ -901,13 +906,14 @@ function onPickerClose() {
                       align="start"
                       :flip="cascadeMenuFlip"
                       trigger="hover"
+                      :close-delay="FILTER_CURRENCY_CASCADE_HOVER_CLOSE_DELAY_MS"
                       width-mode="fixed"
                       :width="FILTER_CURRENCY_CASCADE_PICKER_WIDTH"
                       :show-add="false"
                       :show-menu-divider="false"
                       :disabled="isCascadeFlotationDisabled(option.id)"
                       :boundary-selector="CASCADE_BOUNDARY_SELECTOR"
-                      close-on-scroll
+                      :close-on-scroll="false"
                       @open="onCascadeOpen(option)"
                       @close="onCascadeFlotationClose(option.id)"
                     >
