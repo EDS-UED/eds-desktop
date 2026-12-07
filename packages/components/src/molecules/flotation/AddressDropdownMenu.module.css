@@ -62,20 +62,28 @@
 
 .rowMain {
   display: inline-flex;
-  flex: 1 1 auto;
   align-items: center;
   gap: var(--spacing-1);
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.rowAddress {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowAddressTooltipHost {
+  flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
 }
 
-.rowAddress {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-  word-break: break-all;
+.rowTrailingTag {
+  flex-shrink: 0;
 }
 
 .copyButton {
@@ -99,27 +107,43 @@
 
 :global(.eds-flotation-menu--scene-address) :global(.eds-flotation-menu-item.boxRootLabelWrap) {
   align-items: center;
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
 
 :global(.eds-flotation-menu--scene-address) :global(.boxMainLabelWrap) {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   align-items: center;
+  width: max-content;
+  max-width: 100%;
   min-width: 0;
   overflow: visible;
 }
 
 :global(.eds-flotation-menu--scene-address) :global(.boxLabel.boxLabelWrap) {
-  display: flex;
-  flex: 1 1 auto;
+  display: inline-flex;
+  flex: 0 1 auto;
   align-items: center;
-  min-width: 0;
+  width: max-content;
   max-width: 100%;
+  min-width: 0;
   overflow: hidden;
   overflow-wrap: normal;
   word-break: normal;
   white-space: nowrap;
   text-overflow: unset;
+}
+
+:global(.eds-flotation-menu--scene-address) :global(.boxMainGrow) {
+  flex: 0 1 auto;
+}
+
+/* adaptive 菜单：行随内容撑开，上限内地址 … 省略（对齐 Wallet Send）。 */
+:global(.eds-flotation-menu--scene-address.eds-crypto-address-tooltip-menu.eds-flotation-menu--width-adaptive)
+  :global(.eds-flotation-menu-item.boxRootLabelWrap) {
+  width: max-content;
+  min-width: 0;
+  max-width: 100%;
 }

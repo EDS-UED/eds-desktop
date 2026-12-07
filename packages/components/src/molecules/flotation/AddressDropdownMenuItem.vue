@@ -3,6 +3,8 @@ import { computed, onBeforeUnmount, ref, useAttrs } from 'vue';
 import { EgIcon } from '../../atoms/icons';
 import { EgIconButton } from '../icon-button';
 import { EgTag, type TagSystemType } from '../tag';
+import { EgTooltipOverflow } from '../tooltip';
+import { COPYABLE_OVERFLOW_TOOLTIP_MAX_WIDTH } from '../tooltip/textOverflowTooltipConstants';
 import { truncateAddressMiddle } from '../crypto-combo/cryptoAddressUtils';
 import { copyToClipboard } from '../../utils/copyToClipboard';
 import EgFlotationMenuItem from './FlotationMenuItem.vue';
@@ -55,8 +57,6 @@ const displayAddress = computed(() =>
     ? truncateAddressMiddle(props.address)
     : props.address,
 );
-const rowLabel = computed(() => props.address.trim());
-
 const copied = ref(false);
 let copiedResetTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -90,7 +90,6 @@ onBeforeUnmount(() => {
     v-bind="attrs"
     box-type="text"
     label-wrap
-    :label="rowLabel"
     :disabled="disabled"
     :focused="focused"
     :show-tag="false"
@@ -108,7 +107,22 @@ onBeforeUnmount(() => {
       >
         {{ alias }}
       </EgTag>
-      <span :class="styles.rowAddress">{{ displayAddress }}</span>
+      <EgTooltipOverflow
+        :tooltip-text="address"
+        :copy-value="address"
+        :copy-label="copyLabel"
+        :show-tooltip-copy="showCopy"
+        :semantic-truncated="truncateAddress"
+        :menu-alias="alias?.trim() || undefined"
+        :measure-class="styles.rowAddress"
+        :host-class="styles.rowAddressTooltipHost"
+        host-flex
+        defer-hover-target
+        boundary-selector=".eds-crypto-address-tooltip-menu"
+        :max-width="COPYABLE_OVERFLOW_TOOLTIP_MAX_WIDTH"
+      >
+        {{ displayAddress }}
+      </EgTooltipOverflow>
       <EgTag
         v-if="showInactiveTag && inactiveTagLabel"
         family="system"
@@ -125,6 +139,15 @@ onBeforeUnmount(() => {
       >
         {{ trustlineMissingTagLabel }}
       </EgTag>
+      <EgTag
+        v-if="trailingLabel?.trim()"
+        :class="styles.rowTrailingTag"
+        family="system"
+        system-type="stroke-subtle"
+        size="sm"
+      >
+        {{ trailingLabel }}
+      </EgTag>
       <span
         v-if="showCopy"
         :class="[styles.copyButton, copied && styles.copyButtonCopied]"
@@ -140,10 +163,5 @@ onBeforeUnmount(() => {
         </EgIconButton>
       </span>
     </span>
-    <template v-if="trailingLabel?.trim()" #trailing>
-      <EgTag family="system" system-type="stroke-subtle" size="sm">
-        {{ trailingLabel }}
-      </EgTag>
-    </template>
   </EgFlotationMenuItem>
 </template>

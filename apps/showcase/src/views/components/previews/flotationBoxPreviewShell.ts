@@ -28,8 +28,8 @@ export function resolveFlotationBoxMenuShellProps(customize: Record<string, unkn
 
   return {
     menuClass: isScene ? '' : 'eds-flotation-menu--box-doc',
-    widthMode: isScene ? 'fixed' : menuWidth != null ? 'fixed' : 'adaptive',
-    width: isScene ? sceneMaxWidth : menuWidth,
+    widthMode: isScene ? 'adaptive' : menuWidth != null ? 'fixed' : 'adaptive',
+    width: isScene ? undefined : menuWidth,
     maxWidth: isScene ? sceneMaxWidth : undefined,
     maxHeight: isScene
       ? parseSceneAddressMaxHeight(customize)
