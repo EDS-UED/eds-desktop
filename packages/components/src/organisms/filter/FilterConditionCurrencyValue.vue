@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch, type ComponentPublicInstance } from 'vue';
 import { EgDivider } from '../../atoms/divider';
 import { EgCrypto, type CryptoName } from '../../atoms/crypto';
 import { EgIcon } from '../../atoms/icons';
@@ -122,6 +122,10 @@ const scrollRef = ref<HTMLElement | null>(null);
 const optionListRef = ref<HTMLElement | null>(null);
 const cascadeScrollRef = ref<HTMLElement | null>(null);
 const cascadeListRef = ref<HTMLElement | null>(null);
+type CascadeSingleMenuExposed = {
+  scheduleScrollSelectedItemToCenter?: () => void | Promise<void>;
+};
+const activeCascadeSingleMenuRef = ref<CascadeSingleMenuExposed | null>(null);
 const flotationRef = ref<{ close?: () => void } | null>(null);
 const { onDropdownOpen, onDropdownClose } = useFilterPanelDropdownMutex(
   () => props.dropdownOpenId,
@@ -537,11 +541,37 @@ function setCascadeListRef(optionId: string, element: HTMLElement | null) {
   cascadeListRef.value = element;
 }
 
+function resolveCascadeNetworkSelectedIndex(option: FilterCurrencyPreset): number | undefined {
+  const networks = option.networks ?? [];
+  const index = networks.findIndex((network) => isNetworkSelected(option, network.key));
+  return index >= 0 ? index : undefined;
+}
+
+function setActiveCascadeSingleMenuRef(
+  optionId: string,
+  element: Element | ComponentPublicInstance | null,
+) {
+  if (activeCascadeKey.value !== optionId) return;
+  activeCascadeSingleMenuRef.value = (element as CascadeSingleMenuExposed | null) ?? null;
+}
+
+function scheduleActiveCascadeSingleMenuScroll() {
+  void activeCascadeSingleMenuRef.value?.scheduleScrollSelectedItemToCenter?.();
+  requestAnimationFrame(() => {
+    void activeCascadeSingleMenuRef.value?.scheduleScrollSelectedItemToCenter?.();
+  });
+}
+
 function onCascadeOpen(option: FilterCurrencyPreset) {
   activeCascadeKey.value = option.id;
+  activeCascadeSingleMenuRef.value = null;
   void nextTick(() => {
     updateCascadeScroll();
-    void scheduleCascadeScrollSelectedToCenter();
+    if (isMulti.value) {
+      void scheduleCascadeScrollSelectedToCenter();
+      return;
+    }
+    scheduleActiveCascadeSingleMenuScroll();
   });
 }
 
@@ -958,6 +988,7 @@ function onPickerClose() {
                       <template #content="{ close: closeNetwork }">
                         <EgFlotationMenu
                           v-if="!isMulti"
+                          :ref="(element) => setActiveCascadeSingleMenuRef(option.id, element)"
                           :class="styles.networkSubmenu"
                           :style="cascadeSubmenuStyle"
                           data-no-corner-smoothing
@@ -968,6 +999,8 @@ function onPickerClose() {
                           height-mode="adaptive"
                           :max-height="FILTER_CURRENCY_CASCADE_PICKER_HEIGHT"
                           list-scroll
+                          scroll-selected-to-center
+                          :selected-index="resolveCascadeNetworkSelectedIndex(option)"
                           :scrollable="true"
                           :show-add="false"
                           :show-divider="false"
