@@ -10,6 +10,7 @@ import {
   resolveMinerFeeCryptoMinFractionDigits,
 } from './minerFeeEvmDisplay';
 import { resolveTonLikeMinerFeeQuote } from './minerFeeTonLikeDisplay';
+import { resolveMinerFeeOperationsQuote } from './minerFeeOperationsDisplay';
 import { resolveTronMinerFeeQuote } from './minerFeeTronDisplay';
 import { formatGroupedAmountText } from '../../utils/formatGroupedAmountText';
 
@@ -103,6 +104,23 @@ export function buildEvmMinerFeeBatchTotalDisplay(
   return buildScaledCryptoUsdBatchTotalDisplay(
     formatMinerFeeOptionCryptoDisplay(translate(cryptoKey)),
     formatMinerFeeOptionUsdDisplay(translate(usdKey)),
+    transactionCount,
+  );
+}
+
+export function buildOperationsMinerFeeBatchTotalDisplay(
+  symbol: string,
+  operationCount: number,
+  transactionCount: number,
+): string {
+  if (transactionCount <= 1) {
+    return '';
+  }
+  const quote = resolveMinerFeeOperationsQuote(symbol, operationCount);
+  const ticker = symbol.trim().toUpperCase() || '—';
+  return buildScaledCryptoUsdBatchTotalDisplay(
+    `${quote.cryptoAmount} ${ticker}`,
+    quote.usdApprox.startsWith('$') ? `≈ ${quote.usdApprox}` : quote.usdApprox,
     transactionCount,
   );
 }

@@ -100,6 +100,7 @@ export const showcaseI18nOverrides: Record<string, ShowcaseI18nOverride> = {
     '地址溢出（Item、可复制）',
   ),
   'components:page:tooltip-scene-crypto-picker': defineComponentName('Currency picker', '币种选择'),
+  'components:page:tooltip-scene-network-picker': defineComponentName('Network picker', '网络选择'),
   'components:page:tooltip-scene-member-picker': defineComponentName('Member picker', '成员选择'),
   'components:page:tooltip-scene-date-picker': defineComponentName('Date picker', '日期选择'),
   'components:page:tooltip-scene-status-picker': defineComponentName('Status picker', '状态选择'),

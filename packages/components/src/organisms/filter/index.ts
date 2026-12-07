@@ -1,9 +1,15 @@
 export { default as EgFilter } from './Filter.vue';
 export { default as EgCryptoTooltip } from './FilterConditionCurrencyValue.vue';
+export { default as EgNetworkTooltip } from './FilterConditionNetworkValue.vue';
 export { default as EgMemberTooltip } from './FilterConditionMemberValue.vue';
 export { default as EgStatusTooltip } from './FilterConditionStatusValue.vue';
 export { default as EgDatePickerTooltip } from './DatePickerTooltip.vue';
 export type { EgDatePickerTooltipMode } from './DatePickerTooltip.vue';
+export {
+  FILTER_NETWORK_NATIVE_SYMBOL,
+  FILTER_NETWORK_TOOLTIP_OPTIONS,
+  resolveNetworkTooltipOptionRemark,
+} from './filterNetworkTooltipPresets';
 export type {
   EgFilterAmountMode,
   EgFilterCondition,

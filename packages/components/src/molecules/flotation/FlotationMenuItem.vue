@@ -54,6 +54,8 @@ const props = withDefaults(
     walletShardActive?: boolean;
     walletBalance?: string;
     walletShardLabel?: string;
+    /** 行尾注释（主文案右侧，13px / medium / 60% 主色）。 */
+    remark?: string;
   }>(),
   {
     boxType: 'text',
@@ -108,8 +110,11 @@ const showLeading = computed(
 
 const showModeTag = computed(() => Boolean(props.modeTag?.trim()));
 
+const showRemark = computed(() => Boolean(props.remark?.trim()));
+
 const showTrailing = computed(
   () =>
+    showRemark.value ||
     props.showReddot ||
     props.showCascader ||
     props.showMessage ||
@@ -265,6 +270,7 @@ function onKeydown(event: KeyboardEvent) {
 
     <span v-if="showTrailing" :class="styles.boxTrailing">
       <slot name="trailing">
+        <span v-if="showRemark" :class="styles.boxRemark">{{ remark }}</span>
         <span v-if="showMessage || slots.message" :class="styles.boxMessage">
           <slot name="message">
             <EgMessage

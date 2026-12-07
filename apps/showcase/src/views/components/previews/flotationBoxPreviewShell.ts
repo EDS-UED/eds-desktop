@@ -1,4 +1,5 @@
 import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue';
+import { ADDRESS_DROPDOWN_MENU_MAX_WIDTH } from '@eds/desktop-components';
 import {
   isFlotationBoxSceneAddressKind,
   parseFlotationMaxHeight,
@@ -9,7 +10,7 @@ import {
   parseSceneAddressMaxWidth,
 } from './flotationBoxSceneAddressCustomize';
 
-/** `/components/flotation-box` — EgFlotationMenu 外壳 props（库做壳，Showcase 场景 SFC 做内容）。 */
+/** `/components/flotation` · `/components/flotation-box` — 地址场景菜单外壳（对齐 Wallet Send）。 */
 export function resolveFlotationBoxMenuShellProps(customize: Record<string, unknown>): {
   menuClass: string;
   widthMode: 'fixed' | 'adaptive';
@@ -18,22 +19,24 @@ export function resolveFlotationBoxMenuShellProps(customize: Record<string, unkn
   maxHeight: number | undefined;
   showAdd: boolean;
   listScroll: boolean;
+  sceneAddressMenu: boolean;
 } {
   const isScene = isFlotationBoxSceneAddressKind(customize);
   const menuWidth = isScene ? undefined : parseFlotationMenuWidth(customize);
-  const menuClasses = ['eds-flotation-menu--box-doc'];
-  if (isScene) menuClasses.push('eds-flotation-menu--scene-address');
+  const sceneMaxWidth =
+    parseSceneAddressMaxWidth(customize) ?? ADDRESS_DROPDOWN_MENU_MAX_WIDTH;
 
   return {
-    menuClass: menuClasses.join(' '),
-    widthMode: isScene ? 'adaptive' : menuWidth != null ? 'fixed' : 'adaptive',
-    width: menuWidth,
-    maxWidth: isScene ? parseSceneAddressMaxWidth(customize) : undefined,
+    menuClass: isScene ? '' : 'eds-flotation-menu--box-doc',
+    widthMode: isScene ? 'fixed' : menuWidth != null ? 'fixed' : 'adaptive',
+    width: isScene ? sceneMaxWidth : menuWidth,
+    maxWidth: isScene ? sceneMaxWidth : undefined,
     maxHeight: isScene
       ? parseSceneAddressMaxHeight(customize)
       : parseFlotationMaxHeight(customize),
     showAdd: isScene ? false : Boolean(customize.showAdd),
     listScroll: isScene,
+    sceneAddressMenu: isScene,
   };
 }
 

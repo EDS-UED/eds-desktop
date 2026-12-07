@@ -105,8 +105,8 @@ export function createFlotationBoxSceneAddressItemDefaults(): Record<string, str
 
 export const flotationBoxSceneAddressCustomizeDefaults = {
   [sceneAddressStateKey.itemCount]: String(flotationSceneAddressDropdownItemCount),
-  [sceneAddressStateKey.maxWidth]: '480',
-  [sceneAddressStateKey.maxHeight]: '306',
+  [sceneAddressStateKey.maxWidth]: '640',
+  [sceneAddressStateKey.maxHeight]: '360',
   [sceneAddressStateKey.editBoxIndex]: '',
   [sceneAddressStateKey.selectionMode]: 'single',
   ...createFlotationBoxSceneAddressItemDefaults(),

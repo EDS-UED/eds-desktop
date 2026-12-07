@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue';
 import {
+  EgAddressDropdownMenu,
+  EgAddressHoverMenu,
   EgFlotation,
+  EgCascadeMenu,
   EgFlotationMenu,
   EgFlotationTrigger,
   type FlotationWidthMode,
@@ -42,7 +45,6 @@ import { applyFlotationBoxSceneAddressPreset } from './flotationBoxSceneAddressC
 import FlotationBoxSceneAddressPreview from './FlotationBoxSceneAddressPreview.vue';
 import FlotationBoxStandardPreview from './FlotationBoxStandardPreview.vue';
 import { useFlotationBoxMenuShellProps } from './flotationBoxPreviewShell';
-import './FlotationBoxSceneAddressPreview.module.css';
 import {
   enforceSceneAddressSingleSelection,
   parseSceneAddressSelectionMode,
@@ -188,6 +190,19 @@ const isSceneAddressDropdown = computed(
   () => customize.boxKind === 'scene-address-dropdown',
 );
 
+const previewMenuComponent = computed(() => {
+  switch (customize.boxKind) {
+    case 'standard-cascade-menu':
+      return EgCascadeMenu;
+    case 'scene-address-dropdown':
+      return EgAddressDropdownMenu;
+    case 'scene-address-hover':
+      return EgAddressHoverMenu;
+    default:
+      return EgFlotationMenu;
+  }
+});
+
 const flotationTriggerPanelControls = computed(() =>
   buildFlotationComboTriggerPanelControls(customize),
 );
@@ -251,15 +266,20 @@ onMounted(() => {
               />
             </template>
             <template #content>
-              <EgFlotationMenu
-                :class="menuShell.menuClass"
+              <component
+                :is="previewMenuComponent"
+                :class="menuShell.menuClass || undefined"
                 :width-mode="menuShell.widthMode"
                 :width="menuShell.width"
                 :max-width="menuShell.maxWidth"
                 height-mode="adaptive"
                 :max-height="menuShell.maxHeight"
                 :show-add="menuShell.showAdd"
+                :show-divider="!menuShell.sceneAddressMenu"
+                :scrollable="menuShell.sceneAddressMenu"
                 :list-scroll="menuShell.listScroll"
+                :panel-flush="menuShell.sceneAddressMenu"
+                panel-radius="radius-md"
                 :add-label="String(customize.addLabel)"
               >
                 <FlotationBoxSceneAddressPreview
@@ -268,7 +288,7 @@ onMounted(() => {
                   :show-filter-tabs="isSceneAddressDropdown"
                 />
                 <FlotationBoxStandardPreview v-else v-model:customize="customize" />
-              </EgFlotationMenu>
+              </component>
             </template>
           </EgFlotation>
         </div>

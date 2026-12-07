@@ -60,6 +60,8 @@ export type EgFilterFieldCurrencyOption = {
   messageText?: string;
   /** 单网络行：列表 chain tag（如 Base / BNB Smart Chain）。 */
   chainTagLabel?: string;
+  /** 网络行右侧注释：主网原生币种 ticker（EgNetworkTooltip remark）。 */
+  chainNativeSymbol?: string;
   networks?: readonly EgFilterFieldCurrencyNetworkOption[];
 };
 

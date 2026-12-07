@@ -25,6 +25,7 @@ const SHOWCASE_PAGE_COMPONENT_TAG: Record<string, string> = {
   'tooltip-scene-paragraph-overflow': 'EgParagraphOvfTooltip',
   'tooltip-scene-multi-address': 'EgAddressOvfTooltip',
   'tooltip-scene-crypto-picker': 'EgCryptoTooltip',
+  'tooltip-scene-network-picker': 'EgNetworkTooltip',
   'tooltip-scene-member-picker': 'EgMemberTooltip',
   'tooltip-scene-date-picker': 'EgDatePickerTooltip',
   'tooltip-scene-status-picker': 'EgStatusTooltip',

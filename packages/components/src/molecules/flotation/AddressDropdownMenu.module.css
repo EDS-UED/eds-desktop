@@ -1,0 +1,125 @@
+/* 场景化-下拉地址（Figma Box / Wallet Send 接收方地址浮层） */
+
+:global(.eds-flotation-menu--scene-address.eds-flotation-menu--box-doc)
+  :global(.eds-flotation-menu-body) {
+  padding: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.filterHeader {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+  background: linear-gradient(
+      0deg,
+      var(--material-same-white-quaternary) 0%,
+      var(--material-same-white-quaternary) 100%
+    ),
+    var(--effect-flotation-box);
+  background-blend-mode: normal, luminosity;
+  backdrop-filter: var(--eds-blur-bg);
+  -webkit-backdrop-filter: var(--eds-blur-bg);
+}
+
+.tabsHost {
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--spacing-2);
+  padding-inline: var(--spacing-3);
+  box-sizing: border-box;
+}
+
+.headerDivider {
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-025);
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-1);
+  box-sizing: border-box;
+}
+
+.listFlush {
+  padding: 0;
+}
+
+.rowMain {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.rowAddress {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.copyButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.copyButtonCopied :global(.eds-icon-button .symbol) {
+  color: var(--status-success);
+}
+
+.copyButtonCopied :global(.eds-icon .eds-i-f),
+.copyButtonCopied :global(.eds-icon path) {
+  fill: var(--status-success);
+}
+
+.copyButtonCopied :global(.eds-icon .eds-i-s) {
+  stroke: var(--status-success);
+}
+
+:global(.eds-flotation-menu--scene-address) :global(.eds-flotation-menu-item.boxRootLabelWrap) {
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+:global(.eds-flotation-menu--scene-address) :global(.boxMainLabelWrap) {
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  overflow: visible;
+}
+
+:global(.eds-flotation-menu--scene-address) :global(.boxLabel.boxLabelWrap) {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: nowrap;
+  text-overflow: unset;
+}

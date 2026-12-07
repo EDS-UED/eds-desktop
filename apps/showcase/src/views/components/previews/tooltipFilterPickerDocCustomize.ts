@@ -5,6 +5,7 @@ import { buildVueSelfClosingSnippet } from '@/views/shared/componentDoc/buildUsa
 
 export type TooltipFilterPickerScenarioValue =
   | 'crypto-picker'
+  | 'network-picker'
   | 'member-picker'
   | 'date-picker'
   | 'status-picker';
@@ -13,6 +14,7 @@ export type TooltipFilterPickerDateTypeValue = 'date' | 'range';
 
 export const tooltipFilterPickerSceneSections = [
   { id: 'tooltip-scene-crypto-picker', label: showcaseText('Currency picker', '币种选择'), scenario: 'crypto-picker' },
+  { id: 'tooltip-scene-network-picker', label: showcaseText('Network picker', '网络选择'), scenario: 'network-picker' },
   { id: 'tooltip-scene-member-picker', label: showcaseText('Member picker', '成员选择'), scenario: 'member-picker' },
   { id: 'tooltip-scene-date-picker', label: showcaseText('Date picker', '日期选择'), scenario: 'date-picker' },
   { id: 'tooltip-scene-status-picker', label: showcaseText('Status picker', '状态选择'), scenario: 'status-picker' },
@@ -50,6 +52,7 @@ export const tooltipFilterPickerCustomizeDefaults = {
   triggerWidth: '240',
   disabled: false,
   placeholder: FILTER_SELECT_PLACEHOLDER,
+  showNetworkRemark: true,
 } as const;
 
 export function isTooltipFilterPickerSceneSlug(pageSlug: string): boolean {
@@ -65,7 +68,12 @@ export function findTooltipFilterPickerSceneSection(
 export function tooltipFilterPickerSceneSupportsSelectionMode(
   scenario: TooltipFilterPickerScenarioValue,
 ): boolean {
-  return scenario === 'crypto-picker' || scenario === 'member-picker' || scenario === 'status-picker';
+  return (
+    scenario === 'crypto-picker'
+    || scenario === 'network-picker'
+    || scenario === 'member-picker'
+    || scenario === 'status-picker'
+  );
 }
 
 export const tooltipFilterPickerSceneCustomizeControls: DocCustomizeControl[] = [
@@ -78,6 +86,12 @@ export const tooltipFilterPickerSceneCustomizeControls: DocCustomizeControl[] = 
       tooltipFilterPickerSceneSupportsSelectionMode(
         String(state.scenario ?? '') as TooltipFilterPickerScenarioValue,
       ),
+  },
+  {
+    kind: 'boolean',
+    key: 'showNetworkRemark',
+    label: showcaseText('Remark', '注释'),
+    visibleWhen: (state) => String(state.scenario ?? '') === 'network-picker',
   },
   {
     kind: 'select',
@@ -103,7 +117,10 @@ export const tooltipFilterPickerSceneCustomizeControls: DocCustomizeControl[] = 
     key: 'cascadePlacement',
     label: showcaseText('Cascade direction', '级联菜单方向'),
     options: cascadePlacementOptions,
-    visibleWhen: (state) => String(state.scenario ?? '') === 'crypto-picker',
+    visibleWhen: (state) => {
+      const scenario = String(state.scenario ?? '');
+      return scenario === 'crypto-picker' || scenario === 'network-picker';
+    },
   },
   {
     kind: 'select',
@@ -133,6 +150,8 @@ function resolveComponentTag(scenario: TooltipFilterPickerScenarioValue): string
   switch (scenario) {
     case 'crypto-picker':
       return 'EgCryptoTooltip';
+    case 'network-picker':
+      return 'EgNetworkTooltip';
     case 'member-picker':
       return 'EgMemberTooltip';
     case 'date-picker':
@@ -176,10 +195,14 @@ export function buildTooltipFilterPickerUsageSnippet(
     props.showTypeTabs = Boolean(state.showTypeTabs ?? tooltipFilterPickerCustomizeDefaults.showTypeTabs);
   }
 
-  if (scenario === 'crypto-picker') {
+  if (scenario === 'crypto-picker' || scenario === 'network-picker') {
     props.cascadePlacement = String(
       state.cascadePlacement ?? tooltipFilterPickerCustomizeDefaults.cascadePlacement,
     );
+  }
+
+  if (scenario === 'network-picker' && Boolean(state.showNetworkRemark)) {
+    props.showRemark = true;
   }
 
   return buildVueSelfClosingSnippet(tag, props, {
@@ -211,7 +234,10 @@ export const tooltipFilterPickerPropRows: DocPropRow[] = [
     name: 'selectionMode',
     type: "'single' | 'multi'",
     defaultValue: "'single'",
-    description: showcaseText('Currency / member / status pickers only.', '仅币种 / 成员 / 状态选择器。'),
+    description: showcaseText(
+      'Currency / network / member / status pickers only.',
+      '仅币种 / 网络 / 成员 / 状态选择器。',
+    ),
   },
   {
     name: 'mode',
@@ -236,8 +262,8 @@ export const tooltipFilterPickerPropRows: DocPropRow[] = [
     type: "'auto' | 'right' | 'left'",
     defaultValue: "'auto'",
     description: showcaseText(
-      'EgCryptoTooltip only: cascade submenu direction; auto prefers right and flips to left when boundary space is insufficient.',
-      'EgCryptoTooltip 专用：级联子菜单方向；auto 默认右侧，边界不足时自动翻转到左侧。',
+      'EgCryptoTooltip / EgNetworkTooltip: cascade submenu direction when applicable; auto prefers right and flips to left when boundary space is insufficient.',
+      'EgCryptoTooltip / EgNetworkTooltip：级联子菜单方向（若适用）；auto 默认右侧，边界不足时自动翻转到左侧。',
     ),
   },
   {
@@ -251,5 +277,23 @@ export const tooltipFilterPickerPropRows: DocPropRow[] = [
     type: 'number',
     defaultValue: 'undefined',
     description: showcaseText('Fixed trigger width (px) when triggerWidthMode=fixed.', 'triggerWidthMode=fixed 时的触发器宽度（px）。'),
+  },
+  {
+    name: 'networkOptions',
+    type: 'EgFilterFieldCurrencyOption[]',
+    defaultValue: 'FILTER_NETWORK_TOOLTIP_OPTIONS',
+    description: showcaseText(
+      'EgNetworkTooltip only: network rows; defaults to built-in demo list.',
+      'EgNetworkTooltip 专用：网络列表；默认使用内置演示数据。',
+    ),
+  },
+  {
+    name: 'showRemark',
+    type: 'boolean',
+    defaultValue: 'false',
+    description: showcaseText(
+      'EgNetworkTooltip only: trailing remark from each option.chainNativeSymbol (native mainnet ticker).',
+      'EgNetworkTooltip 专用：行尾注释，取 option.chainNativeSymbol（主网原生币种）。',
+    ),
   },
 ];

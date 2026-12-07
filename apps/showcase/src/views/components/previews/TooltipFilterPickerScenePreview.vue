@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import {
   EgCryptoTooltip,
+  EgNetworkTooltip,
   EgDatePickerTooltip,
   EgMemberTooltip,
   EgStatusTooltip,
@@ -28,6 +29,7 @@ const props = defineProps<{
   trigger: 'click' | 'hover';
   showTypeTabs: boolean;
   cascadePlacement: EgFilterCascadePlacement;
+  showNetworkRemark: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -55,6 +57,7 @@ const pickerProps = computed(() => ({
 }));
 
 const isCrypto = computed(() => props.scenario === 'crypto-picker');
+const isNetwork = computed(() => props.scenario === 'network-picker');
 const isMember = computed(() => props.scenario === 'member-picker');
 const isStatus = computed(() => props.scenario === 'status-picker');
 const isDate = computed(() => props.scenario === 'date-picker');
@@ -66,6 +69,14 @@ const isDate = computed(() => props.scenario === 'date-picker');
     v-bind="pickerProps"
     :selection-mode="selectionMode"
     :cascade-placement="cascadePlacement"
+    @update:model-value="emit('update:modelValue', $event)"
+  />
+  <EgNetworkTooltip
+    v-else-if="isNetwork"
+    v-bind="pickerProps"
+    :selection-mode="selectionMode"
+    :cascade-placement="cascadePlacement"
+    :show-remark="showNetworkRemark"
     @update:model-value="emit('update:modelValue', $event)"
   />
   <EgMemberTooltip

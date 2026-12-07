@@ -30,5 +30,6 @@ const presetItems = computed(() => {
     :message-text="item.messageText ?? '0'"
     :message-type="item.messageType ?? 'subtle'"
     :symbol-icon="item.symbolIcon ?? 'eds-add'"
+    :remark="item.remark"
   />
 </template>

@@ -45,6 +45,7 @@ const props = withDefaults(
     trigger?: TooltipTrigger;
     /** 浮层主轴方位；下方紧邻可交互行时用 `top`，避免面板遮挡下一行。 */
     placement?: TooltipPlacement;
+    /** 触发器文案色阶（ListField primary / 次级辅助行 secondary / 继承）。 */
     targetTone?: TextOverflowTooltipTargetTone;
     panelScopeClass?: string;
     menuTextClass?: string | string[];
@@ -72,9 +73,9 @@ const props = withDefaults(
   }>(),
   {
     trigger: 'hover',
-    placement: 'bottom',
     targetTone: 'primary',
     panelScopeClass: '',
+    placement: 'bottom',
     menuTextClass: undefined,
     typographyClass: undefined,
     measureClass: undefined,
@@ -358,9 +359,8 @@ async function onTooltipCopy(event: Event) {
   <span v-if="showMenuFlotation" ref="hostRef" :class="hostClasses">
     <EgFlotation
       :trigger="trigger"
-      :placement="placement"
       align="start"
-      :open-delay="FLOTATION_OVERFLOW_OPEN_DELAY"
+      :placement="placement"
       :close-delay="FLOTATION_OVERFLOW_CLOSE_DELAY"
       :show-add="false"
       :show-menu-divider="false"
@@ -503,9 +503,8 @@ async function onTooltipCopy(event: Event) {
       :disabled="tooltipDisabled"
       :trigger="trigger"
       panel-kind="flotation"
-      :placement="placement"
       align="start"
-      width-mode="adaptive"
+      :placement="placement"
       :max-width="maxWidth"
       height-mode="adaptive"
       :scrollable="false"

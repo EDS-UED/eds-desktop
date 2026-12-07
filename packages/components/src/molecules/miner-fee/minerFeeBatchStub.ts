@@ -1,6 +1,6 @@
 export type MinerFeeBatchStubKind = 'btc' | 'ada' | 'fil' | 'tron';
 
-export type MinerFeeBatchProfileKind = 'evm' | 'ton-xrp' | 'tron';
+export type MinerFeeBatchProfileKind = 'evm' | 'ton-xrp' | 'tron' | 'operations';
 
 export function resolveMinerFeeBatchStubKind(
   symbol: string,
@@ -8,6 +8,9 @@ export function resolveMinerFeeBatchStubKind(
   transactionCount: number,
 ): MinerFeeBatchStubKind | null {
   if (!Number.isFinite(transactionCount) || transactionCount <= 1) {
+    return null;
+  }
+  if (profileKind === 'operations') {
     return null;
   }
   if (profileKind === 'tron') {

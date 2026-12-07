@@ -16,7 +16,15 @@ export { default as EgModuleMenuTrigger } from './ModuleMenuTrigger.vue';
 export { default as EgFlotationMenu } from './FlotationMenu.vue';
 export { default as EgCascadeMenu } from './CascadeMenu.vue';
 export { default as EgAddressDropdownMenu } from './AddressDropdownMenu.vue';
+export { default as EgAddressDropdownMenuBody } from './AddressDropdownMenuBody.vue';
+export { default as EgAddressDropdownMenuItem } from './AddressDropdownMenuItem.vue';
 export { default as EgAddressHoverMenu } from './AddressHoverMenu.vue';
+export type { EgAddressDropdownMenuTab } from './addressDropdownMenuTypes';
+export {
+  ADDRESS_DROPDOWN_MENU_MAX_HEIGHT,
+  ADDRESS_DROPDOWN_MENU_MAX_WIDTH,
+  ADDRESS_DROPDOWN_MENU_SURFACE_CLASS,
+} from './addressDropdownMenuConstants';
 export { default as EgFlotationMenuItem } from './FlotationMenuItem.vue';
 /** Box 与 MenuItem 同一预置行（Figma Box）。 */
 export { default as EgFlotationBox } from './FlotationMenuItem.vue';

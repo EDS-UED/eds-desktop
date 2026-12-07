@@ -3,6 +3,8 @@ export { default as EgMinerFeeBatchStubPanel } from './MinerFeeBatchStubPanel.vu
 export { default as EgMinerFeeEthereumPanel } from './MinerFeeEthereumPanel.vue';
 export { default as EgMinerFeeTonPanel } from './MinerFeeTonPanel.vue';
 export { default as EgMinerFeeTronPanel } from './MinerFeeTronScenarioPanel.vue';
+export { default as EgMinerFeeStellarPanel } from './MinerFeeStellarPanel.vue';
+export { default as EgMinerFeeXrpLedgerPanel } from './MinerFeeXrpLedgerPanel.vue';
 export type { MinerFeeConfirmPayload, MinerFeeScenario } from './minerFeeTypes';
 export type { MinerFeeTranslate } from './minerFeeTranslate';
 export {
@@ -25,6 +27,10 @@ export {
   buildTonLikeMinerFeeDisplay,
   resolveTonLikeMinerFeeQuote,
 } from './minerFeeTonLikeDisplay';
+export {
+  buildMinerFeeOperationsDisplay,
+  resolveMinerFeeOperationsQuote,
+} from './minerFeeOperationsDisplay';
 export {
   appendTronMinerFeeDetailValueSuffix,
   buildTronMinerFeeDetailValueSuffix,

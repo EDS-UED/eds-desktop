@@ -307,6 +307,7 @@ const docImportCode = computed(() => resolveTooltipPageImportCode(pageSlug.value
             :trigger="String(customize.trigger ?? 'click') as 'click' | 'hover'"
             :show-type-tabs="Boolean(customize.showTypeTabs ?? true)"
             :cascade-placement="String(customize.cascadePlacement ?? 'auto') as 'auto' | 'right' | 'left'"
+            :show-network-remark="Boolean(customize.showNetworkRemark)"
           />
           <TooltipFlotationTextOverflowPreview
             v-else-if="isTextOverflowScenario"

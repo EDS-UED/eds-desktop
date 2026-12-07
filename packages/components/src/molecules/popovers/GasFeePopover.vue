@@ -5,6 +5,8 @@ import EgMinerFeeBitcoinPanel from '../miner-fee/MinerFeeBitcoinPanel.vue';
 import EgMinerFeeEthereumPanel from '../miner-fee/MinerFeeEthereumPanel.vue';
 import EgMinerFeeTonPanel from '../miner-fee/MinerFeeTonPanel.vue';
 import EgMinerFeeTronPanel from '../miner-fee/MinerFeeTronScenarioPanel.vue';
+import EgMinerFeeStellarPanel from '../miner-fee/MinerFeeStellarPanel.vue';
+import EgMinerFeeXrpLedgerPanel from '../miner-fee/MinerFeeXrpLedgerPanel.vue';
 import type { MinerFeeTranslate } from '../miner-fee/minerFeeTranslate';
 import type { EvmMinerFeePaymentDemoQuote } from '../miner-fee/minerFeeEvmPayment';
 import type { TronMinerFeeQuote } from '../miner-fee/minerFeeTronDisplay';
@@ -13,13 +15,21 @@ import EgAnchoredPopover from './AnchoredPopover.vue';
 import { POPOVER_PRESET_WIDTH_BASE } from './popoverShape';
 import type { PopoverHeightMode, PopoverWidthMode } from './Popover.vue';
 
-export type GasFeeNetwork = 'bitcoin' | 'ethereum' | 'ton' | 'tron';
+export type GasFeeNetwork =
+  | 'bitcoin'
+  | 'ethereum'
+  | 'ton'
+  | 'tron'
+  | 'stellar'
+  | 'xrp-ledger';
 
 const PANEL_BY_NETWORK: Record<GasFeeNetwork, Component> = {
   bitcoin: EgMinerFeeBitcoinPanel,
   ethereum: EgMinerFeeEthereumPanel,
   ton: EgMinerFeeTonPanel,
   tron: EgMinerFeeTronPanel,
+  stellar: EgMinerFeeStellarPanel,
+  'xrp-ledger': EgMinerFeeXrpLedgerPanel,
 };
 
 const props = withDefaults(
@@ -27,6 +37,8 @@ const props = withDefaults(
     network?: GasFeeNetwork;
     translate: MinerFeeTranslate;
     symbol?: string;
+    /** Stellar / XRP Ledger：链上 Operation 数量（总费 = Operations × Base Fee）。 */
+    operationCount?: number;
     transactionCount?: number;
     preferBatchTotalSummary?: boolean;
     title?: string;
@@ -50,6 +62,7 @@ const props = withDefaults(
   }>(),
   {
     network: 'ethereum',
+    operationCount: 1,
     transactionCount: 1,
     preferBatchTotalSummary: false,
     title: 'Gas Fee',
@@ -76,6 +89,7 @@ const panelComponent = computed(() => PANEL_BY_NETWORK[props.network] ?? EgMiner
 const panelProps = computed(() => {
   const base = {
     translate: props.translate,
+    operationCount: props.operationCount,
     transactionCount: props.transactionCount,
     preferBatchTotalSummary: props.preferBatchTotalSummary,
     ...(props.network === 'tron' && props.tronQuote ? { tronQuote: props.tronQuote } : {}),

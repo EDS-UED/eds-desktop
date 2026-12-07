@@ -399,8 +399,8 @@
     },
     {
       "name": "material-card-shallow",
-      "light": "color(var(--eds-base) / .02)",
-      "dark": "color(var(--eds-base) / .02)"
+      "light": "color(var(--eds-base) / .03)",
+      "dark": "color(var(--eds-base) / .04)"
     },
     {
       "name": "material-card-moderate",

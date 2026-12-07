@@ -79,6 +79,8 @@ const props = withDefaults(
     menuWidthMode?: FlotationWidthMode;
     menuWidth?: number;
     menuHeightMode?: 'fixed' | 'adaptive';
+    /** 列表行右侧注释（使用 option.chainNativeSymbol，EgNetworkTooltip）。 */
+    showOptionRemark?: boolean;
   }>(),
   {
     placeholder: FILTER_SELECT_PLACEHOLDER,
@@ -92,8 +94,15 @@ const props = withDefaults(
     moduleMenuTitle: false,
     triggerStyle: 'subtle',
     closeOnScroll: false,
+    showOptionRemark: false,
   },
 );
+
+function resolveCurrencyOptionRemark(option: FilterCurrencyPreset): string | undefined {
+  if (!props.showOptionRemark) return undefined;
+  const symbol = option.chainNativeSymbol?.trim();
+  return symbol || undefined;
+}
 
 const resolvedCascadePlacement = computed((): TooltipPlacement =>
   props.cascadePlacement === 'left' ? 'left' : 'right',
@@ -1047,6 +1056,7 @@ function onPickerClose() {
                     box-type="image-text"
                     :label="option.label"
                     :symbol-icon="option.cryptoName"
+                    :remark="resolveCurrencyOptionRemark(option)"
                     :mode-tag="resolveOptionModeTag(option)"
                     :show-message="Boolean(option.multiChain && option.messageText)"
                     :message-text="option.messageText ?? ''"

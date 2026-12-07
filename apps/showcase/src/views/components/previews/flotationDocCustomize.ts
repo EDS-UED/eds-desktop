@@ -107,7 +107,8 @@ export function flotationBoxItemKey(
     | 'ShowMessage'
     | 'MessageText'
     | 'MessageType'
-    | 'SymbolIcon',
+    | 'SymbolIcon'
+    | 'Remark',
   index: number,
 ): string {
   return `item${field}${index}`;
@@ -129,6 +130,7 @@ export function createFlotationBoxItemDefaults(): Record<string, string | boolea
     out[flotationBoxItemKey('MessageText', n)] = '0';
     out[flotationBoxItemKey('MessageType', n)] = 'subtle';
     out[flotationBoxItemKey('SymbolIcon', n)] = '';
+    out[flotationBoxItemKey('Remark', n)] = showcaseText('Remark', '备注');
   }
   return out;
 }
@@ -322,6 +324,7 @@ export const flotationCustomizeDefaults = {
   messageType: 'brand',
   showAdd: true,
   addLabel: 'Add',
+  showItemRemark: false,
   widthMode: 'fixed',
   width: '280',
   align: 'start',
@@ -534,6 +537,13 @@ export function buildFlotationItemRowControls(editIndex: number): DocCustomizeCo
       options: flotationCryptoOptions,
       visibleWhen: (s) => parseFlotationBoxItemType(s) === 'image-text',
     },
+    {
+      kind: 'text',
+      key: flotationBoxItemKey('Remark', editIndex),
+      label: showcaseText('Remark copy', '注释文案'),
+      row: 8,
+      visibleWhen: (s) => Boolean(s.showItemRemark),
+    },
   ];
 }
 
@@ -583,6 +593,12 @@ export function buildFlotationBoxPanelControls(
       label: showcaseText('Add copy.', 'Add 文案'),
       row: 0,
       visibleWhen: (s) => Boolean(s.showAdd),
+    },
+    {
+      kind: 'boolean',
+      key: 'showItemRemark',
+      label: showcaseText('Remark', '注释'),
+      row: 0,
     },
     {
       kind: 'select',
@@ -831,6 +847,12 @@ export function buildFlotationPresetItems(
     const showReddot = Boolean(state?.[flotationBoxItemKey('ShowReddot', n)]);
     const showMessage =
       Boolean(state?.[flotationBoxItemKey('ShowMessage', n)]) && !showReddot;
+    const showItemRemark = Boolean(state?.showItemRemark);
+    const remarkRaw = state?.[flotationBoxItemKey('Remark', n)];
+    const remark =
+      showItemRemark && remarkRaw != null && String(remarkRaw).trim() !== ''
+        ? String(remarkRaw)
+        : undefined;
 
     return {
       label,
@@ -854,6 +876,7 @@ export function buildFlotationPresetItems(
         ? String(state?.[flotationBoxItemKey('MessageType', n)] ?? 'subtle')
         : 'subtle') as 'subtle' | 'brand' | 'danger',
       symbolIcon: leadingAsset,
+      remark,
     };
   });
 }
@@ -1675,6 +1698,7 @@ export const flotationBoxPageCustomizeDefaults = {
   editBoxIndex: '',
   showAdd: true,
   addLabel: 'Add',
+  showItemRemark: false,
   ...createFlotationBoxItemDefaults(),
 };
 
@@ -1762,6 +1786,7 @@ export const flotationItemCustomizeDefaults = {
   messageText: '0',
   messageType: 'subtle',
   symbolIcon: 'eds-add',
+  remark: showcaseText('Remark', '备注'),
 };
 
 export function buildFlotationItemUsageSnippet(state: Record<string, unknown>): string {
@@ -1800,6 +1825,15 @@ export const flotationItemPropRows: DocPropRow[] = [
     type: 'boolean / … / MessageType',
     defaultValue: 'false / subtle',
     description: showcaseText('EgReddot, cascading arrows, EgMessage (type: subtle | brand | danger).', 'EgReddot、级联箭头、EgMessage（type：subtle | brand | danger）。'),
+  },
+  {
+    name: 'remark',
+    type: 'string',
+    defaultValue: 'undefined',
+    description: showcaseText(
+      'Trailing note beside label (13px medium, primary @ 60%).',
+      '主文案右侧注释（13px / medium / 主色 60%）。',
+    ),
   },
 ];
 

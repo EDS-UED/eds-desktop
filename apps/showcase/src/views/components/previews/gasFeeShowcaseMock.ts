@@ -96,6 +96,8 @@ const SHOWCASE_GAS_FEE_UI_TEXT: Record<string, string> = {
   'Miner fee detail tron value energy segment': '{amount} 能量',
   'Miner fee detail tron value bandwidth segment': '{amount} 带宽',
   'Miner fee detail tron value activation segment': '{trx}TRX 地址激活费用',
+  'Miner fee operations rate unit xlm': 'Stroops / 操作',
+  'Miner fee operations rate unit xrp': 'Drops / 操作',
 };
 
 export function resolveShowcaseGasFeeUiText(key: string): string {
@@ -135,6 +137,7 @@ export function resolveShowcaseGasFeePanelProps(
   translate: MinerFeeTranslate;
   symbol?: string;
   transactionCount: number;
+  operationCount?: number;
   evmSponsoredPaymentEnabled?: boolean;
   evmPaymentQuote?: EvmMinerFeePaymentDemoQuote;
   tronQuote?: TronMinerFeeQuote;
@@ -146,9 +149,10 @@ export function resolveShowcaseGasFeePanelProps(
   } = feedback;
   const symbol = SHOWCASE_GAS_FEE_SYMBOL[network];
   const transactionCount = multi ? SHOWCASE_GAS_FEE_BATCH_TRANSACTION_COUNT : 1;
+  const operationCount = multi ? SHOWCASE_GAS_FEE_BATCH_TRANSACTION_COUNT : 1;
   const base = symbol
-    ? { translate: showcaseGasFeeUi, symbol, transactionCount }
-    : { translate: showcaseGasFeeUi, transactionCount };
+    ? { translate: showcaseGasFeeUi, symbol, transactionCount, operationCount }
+    : { translate: showcaseGasFeeUi, transactionCount, operationCount };
   if (network === 'ethereum') {
     const ethSymbol = symbol ?? 'ETH';
     const evmPaymentQuote = evmBalanceInsufficient

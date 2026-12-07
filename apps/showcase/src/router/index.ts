@@ -136,6 +136,7 @@ export const router = createRouter({
                   'tooltip-scene-paragraph-overflow': 'tooltip-scene-paragraph-overflow',
                   'tooltip-scene-multi-address': 'tooltip-scene-multi-address',
                   'tooltip-scene-crypto-picker': 'tooltip-scene-crypto-picker',
+                  'tooltip-scene-network-picker': 'tooltip-scene-network-picker',
                   'tooltip-scene-member-picker': 'tooltip-scene-member-picker',
                   'tooltip-scene-date-picker': 'tooltip-scene-date-picker',
                   'tooltip-scene-status-picker': 'tooltip-scene-status-picker',

@@ -38,6 +38,8 @@ export const popoverGasFeeNetworkOptions = [
   { value: 'ethereum', label: tokenLabel('EVM', 'EVM') },
   { value: 'ton', label: tokenLabel('The Open Network', 'ton') },
   { value: 'tron', label: tokenLabel('Tron', 'tron') },
+  { value: 'stellar', label: tokenLabel('Stellar', 'Stellar') },
+  { value: 'xrp-ledger', label: tokenLabel('XRP Ledger', 'xrp-ledger') },
 ] as const;
 
 export type PopoverGasFeeNetwork = (typeof popoverGasFeeNetworkOptions)[number]['value'];
@@ -783,6 +785,7 @@ export function buildGasFeePopoverProps(state: Record<string, unknown>): Record<
     network,
     translate: 'ui',
     transactionCount: Boolean(state.gasFeeMulti) ? 3 : 1,
+    operationCount: Boolean(state.gasFeeMulti) ? 3 : 1,
     title: String(state.topToolTitle ?? 'Gas Fee'),
     ...(network === 'ethereum'
       ? { evmSponsoredPaymentEnabled: evmDisplayMode === 'sponsored' }

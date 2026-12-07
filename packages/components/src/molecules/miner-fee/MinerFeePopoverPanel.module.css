@@ -105,6 +105,64 @@
   flex-shrink: 0;
 }
 
+/**
+ * Stellar / XRP Ledger 列表步：短内容壳随内容变矮、不内滚（仅 `[data-miner-fee-operations-list]`，不影响 EVM）。
+ */
+:global(
+  .eds-popover-content[data-popover-height-constrained]:has(
+      [data-miner-fee-popover]
+    ):has([data-miner-fee-operations-list])
+) {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+:global(
+  .eds-popover-content[data-popover-height-constrained]:has(
+      [data-miner-fee-popover]
+    ):has([data-miner-fee-operations-list])
+    [class*='contentSlotWithTopTool']
+) {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+:global(
+  .eds-popover-content[data-popover-height-constrained]:has([data-miner-fee-operations-list])
+)
+  .minerFeeRootWrap,
+:global(
+  .eds-popover-content[data-popover-height-constrained]:has([data-miner-fee-operations-list])
+)
+  .minerFeeDeformShell,
+:global(
+  .eds-popover-content[data-popover-height-constrained]:has([data-miner-fee-operations-list])
+)
+  .minerFeeDeformShell
+  > :global(.motion-layout-content),
+:global(
+  .eds-popover-content[data-popover-height-constrained]:has([data-miner-fee-operations-list])
+)
+  .minerFeeListPage {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+:global(
+  .eds-popover-content[data-popover-height-constrained]
+    [data-miner-fee-operations-list]
+    [data-miner-fee-scroll-region]
+) {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+:global([data-miner-fee-operations-list]) .minerFeeFixedQuote {
+  box-sizing: border-box;
+  width: auto;
+  margin: 0 var(--spacing-3) var(--spacing-3);
+}
+
 :global(.eds-popover-content[data-popover-height-constrained] [data-miner-fee-scroll-region]) {
   flex: 1 1 auto;
   min-height: 0;

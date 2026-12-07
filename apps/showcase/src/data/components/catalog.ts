@@ -103,6 +103,7 @@ export const componentCatalog: CatalogSection[] = [
               label: '地址溢出（Item、可复制）',
             },
             { id: 'tooltip-scene-crypto-picker', label: '币种选择' },
+            { id: 'tooltip-scene-network-picker', label: '网络选择' },
             { id: 'tooltip-scene-member-picker', label: '成员选择' },
             { id: 'tooltip-scene-date-picker', label: '日期选择' },
             { id: 'tooltip-scene-status-picker', label: '状态选择' },

@@ -641,6 +641,15 @@
   margin-left: auto;
 }
 
+.boxRemark {
+  flex-shrink: 0;
+  max-width: 100%;
+  color: color-mix(in display-p3, var(--text-base-primary) 60%, transparent);
+  font-size: var(--eds-body-small-strong-size);
+  font-weight: var(--eds-body-small-strong-weight);
+  line-height: var(--eds-body-small-strong-line-height);
+}
+
 .boxMessage {
   display: inline-flex;
   flex-shrink: 0;
