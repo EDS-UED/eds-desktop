@@ -93,15 +93,36 @@ const SCENE_ADDRESS_BOOK_ROWS: SceneAddressDropdownRowDef[] = [
   },
 ];
 
-/** 与 consumer WALLET_SEND_RECIPIENT_INTERNAL_GROUPS 行对齐（演示扁平列表）。 */
-const SCENE_ADDRESS_INTERNAL_ROWS: SceneAddressDropdownRowDef[] = [
-  { id: 'se-1', address: '0xc8c557506a5240dcec094e614c665ff9ca815b95' },
-  { id: 'se-2', address: '0xcd531ae9efcce479654c4926dec5f6209531ca7b' },
-  { id: 'max-1', address: '0x3362c6a98211c167856bcadaff166c8d078fd76d' },
-  { id: 'max-2', address: '0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43' },
-  { id: 'max-3', address: '0x28c6c06298d514db089934071355e5743bf21d60', alias: 'Mr. Wang' },
-  { id: 'max-4', address: '0x8633f59e4d72e237be84ffd425dcad154bf00238' },
+type SceneAddressInternalGroupDef = {
+  id: string;
+  walletLabel: string;
+  rows: readonly SceneAddressDropdownRowDef[];
+};
+
+/** 与 consumer `WALLET_SEND_RECIPIENT_INTERNAL_GROUPS` 对齐（按钱包分组）。 */
+const SCENE_ADDRESS_INTERNAL_GROUPS: readonly SceneAddressInternalGroupDef[] = [
+  {
+    id: 'doris-se',
+    walletLabel: 'Doris Studio SE',
+    rows: [
+      { id: 'se-1', address: '0xc8c557506a5240dcec094e614c665ff9ca815b95' },
+      { id: 'se-2', address: '0xcd531ae9efcce479654c4926dec5f6209531ca7b' },
+    ],
+  },
+  {
+    id: 'doris-max',
+    walletLabel: 'Doris Studio Max',
+    rows: [
+      { id: 'max-1', address: '0x3362c6a98211c167856bcadaff166c8d078fd76d' },
+      { id: 'max-2', address: '0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43' },
+      { id: 'max-3', address: '0x28c6c06298d514db089934071355e5743bf21d60', alias: 'Mr. Wang' },
+      { id: 'max-4', address: '0x8633f59e4d72e237be84ffd425dcad154bf00238' },
+    ],
+  },
 ];
+
+const SCENE_ADDRESS_INTERNAL_ROWS: SceneAddressDropdownRowDef[] =
+  SCENE_ADDRESS_INTERNAL_GROUPS.flatMap((group) => [...group.rows]);
 
 const SCENE_ADDRESS_RECENT_ROWS: SceneAddressDropdownRowDef[] = [
   {
@@ -127,6 +148,79 @@ export const SCENE_ADDRESS_DROPDOWN_ROWS = SCENE_ADDRESS_BOOK_ROWS;
 
 export const flotationSceneAddressDropdownItemCount = SCENE_ADDRESS_BOOK_ROWS.length;
 
+export type SceneAddressInternalGroup = {
+  id: string;
+  walletLabel: string;
+  rows: SceneAddressDropdownRow[];
+};
+
+function mapSceneAddressRowDef(
+  demoRow: SceneAddressDropdownRowDef,
+  index: number,
+  state: Record<string, unknown>,
+  tabKey: (typeof SCENE_ADDRESS_FILTER_TAB_DEFS)[number]['id'],
+  selectionMode: 'single' | 'multiple',
+  i18n?: ShowcaseI18nRegistry,
+): SceneAddressDropdownRow {
+  const n = index + 1;
+  const useCustomizeFields = tabKey === 'address-book';
+  const labelOverride = useCustomizeFields ? state[sceneAddressItemKey('Label', n)] : undefined;
+  const address =
+    labelOverride != null && String(labelOverride).trim() !== ''
+      ? String(labelOverride)
+      : demoRow.address;
+  const aliasOverride = useCustomizeFields ? state[sceneAddressItemKey('Alias', n)] : undefined;
+  const alias =
+    aliasOverride != null
+      ? String(aliasOverride).trim() || undefined
+      : demoRow.alias;
+  const isSelected = useCustomizeFields
+    ? Boolean(state[sceneAddressItemKey('Checked', n)])
+    : false;
+
+  return {
+    id: demoRow.id,
+    address,
+    alias,
+    trailingLabel: demoRow.trailingLabelKey
+      ? i18n?.name(demoRow.trailingLabelKey, 'Internal address')
+      : undefined,
+    disabled: useCustomizeFields ? Boolean(state[sceneAddressItemKey('Disabled', n)]) : false,
+    focused: useCustomizeFields
+      ? selectionMode === 'multiple'
+        ? Boolean(state[sceneAddressItemKey('Focused', n)])
+        : isSelected
+      : false,
+    checked: useCustomizeFields && selectionMode === 'multiple' ? isSelected : false,
+  };
+}
+
+export function getSceneAddressInternalGroups(
+  count: number,
+): SceneAddressInternalGroup[] {
+  const safe = Math.max(1, Math.floor(count));
+  let remaining = safe;
+  const groups: SceneAddressInternalGroup[] = [];
+
+  for (const group of SCENE_ADDRESS_INTERNAL_GROUPS) {
+    if (remaining <= 0) break;
+    const slice = group.rows.slice(0, remaining);
+    if (!slice.length) continue;
+    remaining -= slice.length;
+    groups.push({
+      id: group.id,
+      walletLabel: group.walletLabel,
+      rows: slice.map((row) => ({
+        id: row.id,
+        address: row.address,
+        alias: row.alias,
+      })),
+    });
+  }
+
+  return groups;
+}
+
 export function getSceneAddressDropdownRows(
   tabId: string,
   count: number,
@@ -137,35 +231,21 @@ export function getSceneAddressDropdownRows(
   const sourceRows = SCENE_ADDRESS_ROWS_BY_TAB[tabKey];
   const safe = Math.min(sourceRows.length, Math.max(1, Math.floor(count)));
   const selectionMode = parseSceneAddressSelectionMode(state);
-  const isMultiple = selectionMode === 'multiple';
 
   return Array.from({ length: safe }, (_, index) => {
-    const n = index + 1;
     const demoRow = sourceRows[index];
-    const labelOverride = state[sceneAddressItemKey('Label', n)];
-    const address =
-      labelOverride != null && String(labelOverride).trim() !== ''
-        ? String(labelOverride)
-        : (demoRow?.address ?? `Label ${n}`);
-    const aliasOverride = state[sceneAddressItemKey('Alias', n)];
-    const alias =
-      aliasOverride != null
-        ? String(aliasOverride).trim() || undefined
-        : demoRow?.alias;
-    const isSelected = Boolean(state[sceneAddressItemKey('Checked', n)]);
-
-    return {
-      id: demoRow?.id ?? `row-${n}`,
-      address,
-      alias,
-      trailingLabel: demoRow?.trailingLabelKey
-        ? i18n?.name(demoRow.trailingLabelKey, 'Internal address')
-        : undefined,
-      disabled: Boolean(state[sceneAddressItemKey('Disabled', n)]),
-      focused: isMultiple
-        ? Boolean(state[sceneAddressItemKey('Focused', n)])
-        : isSelected,
-      checked: isMultiple ? isSelected : false,
-    };
+    if (!demoRow) {
+      const n = index + 1;
+      return {
+        id: `row-${n}`,
+        address: `Label ${n}`,
+        alias: undefined,
+        trailingLabel: undefined,
+        disabled: false,
+        focused: false,
+        checked: false,
+      };
+    }
+    return mapSceneAddressRowDef(demoRow, index, state, tabKey, selectionMode, i18n);
   });
 }

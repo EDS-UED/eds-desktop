@@ -109,7 +109,8 @@ const hasMenuAlias = computed(() => Boolean(props.menuAlias?.trim()));
 const hasMenuSecondaryText = computed(() => Boolean(props.menuSecondaryText?.trim()));
 
 const showMenuFlotation = computed(() => {
-  if (hasMenuAlias.value || hasMenuMetaRow.value) return true;
+  /** 别名已在行内 Tag 展示时，勿因 menu-alias 恒开 Flotation。 */
+  if (hasMenuMetaRow.value) return true;
   if (!props.showTooltipCopy) return false;
   return overflowing.value || props.semanticTruncated;
 });
@@ -120,7 +121,6 @@ const showHoverTrigger = computed(() => {
   return (
     overflowing.value ||
     props.semanticTruncated ||
-    hasMenuAlias.value ||
     hasMenuMetaRow.value
   );
 });
@@ -240,30 +240,36 @@ function measureOverflow() {
     return;
   }
 
-  const scrollWidth = el.scrollWidth;
   if (isElementTextOverflowing(el)) {
     overflowing.value = true;
     return;
   }
 
-  if (
-    isTextWiderThanContainers(el, [
-      host,
-      host?.parentElement,
-      host?.parentElement?.parentElement,
-    ])
-  ) {
-    overflowing.value = true;
-    return;
-  }
+  /** defer-hover-target：只信可见省略 + 菜单边界裁切，避免 shrink-wrap 行父级 flex 误判。 */
+  if (!props.deferHoverTarget) {
+    if (
+      isTextWiderThanContainers(el, [
+        host,
+        host?.parentElement,
+        host?.parentElement?.parentElement,
+      ])
+    ) {
+      overflowing.value = true;
+      return;
+    }
 
-  if (host && scrollWidth > host.clientWidth + 1) {
-    overflowing.value = true;
-    return;
+    const scrollWidth = el.scrollWidth;
+    if (host && scrollWidth > host.clientWidth + 1) {
+      overflowing.value = true;
+      return;
+    }
   }
 
   if (host) {
-    const cell = host.closest('td') ?? host.closest('th');
+    const boundary = props.boundarySelector?.trim()
+      ? (host.closest(props.boundarySelector) as HTMLElement | null)
+      : null;
+    const cell = boundary ?? host.closest('td') ?? host.closest('th');
     if (isClippedInsideBoundary(host, cell)) {
       overflowing.value = true;
       return;
@@ -390,11 +396,21 @@ async function onTooltipCopy(event: Event) {
           >
             <span
               v-if="deferHoverTarget"
-              ref="measureRef"
               :class="[styles.measure, styles.deferredMeasure, typographyClasses]"
               aria-hidden="true"
             >
               {{ resolvedTooltipText }}
+            </span>
+            <span
+              v-if="deferHoverTarget"
+              ref="measureRef"
+              :class="[
+                measureClasses,
+                !showHoverTrigger && typographyClasses,
+              ]"
+              data-eds-trigger-metrics
+            >
+              <slot />
             </span>
             <span
               v-else
@@ -403,13 +419,6 @@ async function onTooltipCopy(event: Event) {
                 measureClasses,
                 !showHoverTrigger && typographyClasses,
               ]"
-            >
-              <slot />
-            </span>
-            <span
-              v-if="deferHoverTarget"
-              :class="measureClasses"
-              data-eds-trigger-metrics
             >
               <slot />
             </span>

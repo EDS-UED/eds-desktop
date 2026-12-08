@@ -607,6 +607,25 @@
   text-overflow: unset;
 }
 
+/* 下拉地址（EgAddressDropdownMenu）：行宽随菜单收缩，地址在 rowMain 内 … 省略；盖过上方 CryptoAddress 悬浮 Menu 的禁收缩。 */
+:global(.eds-flotation-menu--scene-address.eds-crypto-address-tooltip-menu) .boxMainLabelWrap,
+:global(.eds-flotation-menu--scene-address.eds-crypto-address-tooltip-menu) .boxLabel.boxLabelWrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+:global(.eds-flotation-menu--scene-address.eds-crypto-address-tooltip-menu.eds-flotation-menu--width-adaptive)
+  .boxMainLabelWrap,
+:global(.eds-flotation-menu--scene-address.eds-crypto-address-tooltip-menu.eds-flotation-menu--width-adaptive)
+  .boxLabel.boxLabelWrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
 .boxLabelWrap {
   flex: 1 1 auto;
   overflow: visible;
@@ -645,9 +664,9 @@
   flex-shrink: 0;
   max-width: 100%;
   color: color-mix(in display-p3, var(--text-base-primary) 60%, transparent);
-  font-size: var(--eds-body-small-strong-size);
-  font-weight: var(--eds-body-small-strong-weight);
-  line-height: var(--eds-body-small-strong-line-height);
+  font-size: var(--eds-footnote-strong-size);
+  font-weight: var(--eds-footnote-strong-weight);
+  line-height: var(--eds-footnote-strong-line-height);
 }
 
 .boxMessage {

@@ -19,30 +19,6 @@ const DEFAULT_BASE_FEE: Record<OperationsLedgerSymbol, string> = {
   XRP: '0.000012',
 };
 
-const STROOPS_PER_XLM = 10_000_000;
-const DROPS_PER_XRP = 1_000_000;
-
-/** 自定义页：每操作 stroops / drops → 链上币种数量（单操作）。 */
-export function operationsCustomRatePerOpToCryptoUnit(
-  symbol: string,
-  ratePerOp: string,
-): string {
-  const ledger = resolveOperationsLedgerSymbol(symbol);
-  const n = Number.parseFloat(ratePerOp.replace(/,/g, ''));
-  if (!Number.isFinite(n) || n < 0) {
-    return DEFAULT_BASE_FEE[ledger];
-  }
-  const divisor = ledger === 'XRP' ? DROPS_PER_XRP : STROOPS_PER_XLM;
-  const crypto = n / divisor;
-  const digits = ledger === 'XRP' ? 6 : 7;
-  return crypto.toFixed(digits).replace(/\.?0+$/, '') || '0';
-}
-
-export const DEFAULT_OPERATIONS_CUSTOM_RATE_PER_OP: Record<OperationsLedgerSymbol, string> = {
-  XLM: '100',
-  XRP: '12',
-};
-
 export function resolveOperationsLedgerSymbol(symbol: string): OperationsLedgerSymbol {
   return symbol.trim().toUpperCase() === 'XRP' ? 'XRP' : 'XLM';
 }

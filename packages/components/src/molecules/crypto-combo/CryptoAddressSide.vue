@@ -263,7 +263,6 @@ onBeforeUnmount(() => {
           show-tooltip-copy
           :trigger="tooltipTrigger"
           :semantic-truncated="addressSemanticallyTruncated"
-          :menu-alias="primaryAlias"
           :menu-tags="primaryTags"
           target-tone="secondary"
           :typography-class="addressTypographyClass"

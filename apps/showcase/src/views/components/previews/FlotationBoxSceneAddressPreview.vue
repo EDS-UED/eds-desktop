@@ -3,12 +3,14 @@ import { computed, ref } from 'vue';
 import {
   EgAddressDropdownMenuBody,
   EgAddressDropdownMenuItem,
+  EgAddressDropdownMenuWalletGroup,
 } from '@eds/desktop-components';
 import { useShowcaseI18n } from '@/composables/useShowcaseI18n';
 import { useShowcaseLocale } from '@/composables/useShowcaseLocale';
 import {
   getSceneAddressDropdownRows,
   getSceneAddressFilterTabs,
+  getSceneAddressInternalGroups,
 } from './flotationBoxSceneAddressPreviewData';
 import {
   parseSceneAddressItemCount,
@@ -49,6 +51,11 @@ const rows = computed(() => {
     state,
     i18n,
   );
+});
+
+const internalGroups = computed(() => {
+  void locale.value;
+  return getSceneAddressInternalGroups(parseSceneAddressItemCount(customize.value));
 });
 
 const copyButtonLabel = computed(() => {
@@ -96,21 +103,39 @@ function onMenuItemClick(index: number) {
     v-model:active-tab-index="activeTabIndex"
     :show-filter-tabs="showFilterTabs"
   >
-    <EgAddressDropdownMenuItem
-      v-for="(row, index) in rows"
-      :key="rowKey(row, index)"
-      :address="row.address"
-      :alias="row.alias"
-      :trailing-label="row.trailingLabel"
-      :disabled="row.disabled"
-      :focused="showFilterTabs && row.focused"
-      :show-checkbox="showCheckbox"
-      :checked="row.checked"
-      :show-copy="showCopyButton"
-      :truncate-address="showCopyButton"
-      :copy-label="copyButtonLabel"
-      @click="onMenuItemClick(index)"
-      @update:checked="onCheckboxUpdate(index, $event)"
-    />
+    <template v-if="showFilterTabs && activeTabId === 'internal'">
+      <EgAddressDropdownMenuWalletGroup
+        v-for="(group, groupIndex) in internalGroups"
+        :key="group.id"
+        :wallet-label="group.walletLabel"
+        :show-divider="groupIndex < internalGroups.length - 1"
+      >
+        <EgAddressDropdownMenuItem
+          v-for="row in group.rows"
+          :key="row.id"
+          :address="row.address"
+          :alias="row.alias"
+          @click="onMenuItemClick(0)"
+        />
+      </EgAddressDropdownMenuWalletGroup>
+    </template>
+    <template v-else>
+      <EgAddressDropdownMenuItem
+        v-for="(row, index) in rows"
+        :key="rowKey(row, index)"
+        :address="row.address"
+        :alias="row.alias"
+        :trailing-label="row.trailingLabel"
+        :disabled="row.disabled"
+        :focused="showFilterTabs && row.focused"
+        :show-checkbox="showCheckbox"
+        :checked="row.checked"
+        :show-copy="showCopyButton"
+        :truncate-address="showCopyButton"
+        :copy-label="copyButtonLabel"
+        @click="onMenuItemClick(index)"
+        @update:checked="onCheckboxUpdate(index, $event)"
+      />
+    </template>
   </EgAddressDropdownMenuBody>
 </template>

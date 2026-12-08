@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { provideMinerFeeTranslate, type MinerFeeTranslate } from './minerFeeTranslate';
 import type { MinerFeeConfirmPayload } from './minerFeeTypes';
-import MinerFeeOperationsPopoverPanel from './MinerFeeOperationsPopoverPanel.vue';
+import MinerFeeOperationsLikePanel from './MinerFeeOperationsLikePanel.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -22,7 +22,7 @@ const emit = defineEmits<{
   confirm: [selection: MinerFeeConfirmPayload];
 }>();
 
-const panelRef = ref<InstanceType<typeof MinerFeeOperationsPopoverPanel> | null>(null);
+const panelRef = ref<InstanceType<typeof MinerFeeOperationsLikePanel> | null>(null);
 
 provideMinerFeeTranslate(props.translate);
 
@@ -33,7 +33,7 @@ defineExpose({
 </script>
 
 <template>
-  <MinerFeeOperationsPopoverPanel
+  <MinerFeeOperationsLikePanel
     ref="panelRef"
     symbol="XRP"
     :hide-inline-confirm="hideInlineConfirm"

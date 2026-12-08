@@ -13,18 +13,19 @@ export function isMeasuredWidthOverflowing(
   return containerWidths.some((width) => contentWidth > width + OVERFLOW_EPSILON);
 }
 
-/** 标准省略号检测：scrollWidth 与文本自然宽度对比元素自身可见宽度。 */
+/**
+ * 标准省略号检测。layout 宽（scrollWidth / clientWidth）与 rect 宽（含祖先 transform）
+ * 只能同空间比较：浮层进场 scale(0.96) 时混比会误判溢出，且 transform 不触发 ResizeObserver 复测。
+ */
 export function isElementTextOverflowing(el: HTMLElement): boolean {
-  const scrollWidth = el.scrollWidth;
-  const textWidth = measureTextContentWidth(el);
-  const visibleWidth = el.getBoundingClientRect().width;
-  return (
-    isMeasuredWidthOverflowing(scrollWidth, el.clientWidth, visibleWidth)
-    || isMeasuredWidthOverflowing(textWidth, el.clientWidth, visibleWidth)
+  if (isMeasuredWidthOverflowing(el.scrollWidth, el.clientWidth)) return true;
+  return isMeasuredWidthOverflowing(
+    measureTextContentWidth(el),
+    el.getBoundingClientRect().width,
   );
 }
 
-/** 文本自然宽度超出给定容器的 client / rect 宽度。 */
+/** 文本自然宽度超出给定容器的 rect 宽度（同为 rect 空间，不受祖先 transform 影响）。 */
 export function isTextWiderThanContainers(
   el: HTMLElement,
   containers: Array<HTMLElement | null | undefined>,
@@ -33,11 +34,7 @@ export function isTextWiderThanContainers(
   return containers
     .filter((node): node is HTMLElement => node != null)
     .some((box) =>
-      isMeasuredWidthOverflowing(
-        textWidth,
-        box.clientWidth,
-        box.getBoundingClientRect().width,
-      ),
+      isMeasuredWidthOverflowing(textWidth, box.getBoundingClientRect().width),
     );
 }
 

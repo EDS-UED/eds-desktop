@@ -61,12 +61,17 @@
 }
 
 .rowMain {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--spacing-1);
-  width: max-content;
+  width: 100%;
   max-width: 100%;
   min-width: 0;
+  box-sizing: border-box;
+}
+
+.rowMain > :global(.eds-tag) {
+  flex-shrink: 0;
 }
 
 .rowAddress {
@@ -105,45 +110,64 @@
   stroke: var(--status-success);
 }
 
-:global(.eds-flotation-menu--scene-address) :global(.eds-flotation-menu-item.boxRootLabelWrap) {
-  align-items: center;
-  width: max-content;
-  max-width: 100%;
+/* 下拉地址：行宽跟菜单；Box 内部收缩链见 Flotation.module.css（scene-address 段）。 */
+:global(.eds-flotation-menu--scene-address.eds-crypto-address-tooltip-menu) :global(.eds-flotation-menu-item) {
+  width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
 
-:global(.eds-flotation-menu--scene-address) :global(.boxMainLabelWrap) {
-  flex: 0 1 auto;
-  align-items: center;
-  width: max-content;
-  max-width: 100%;
-  min-width: 0;
-  overflow: visible;
+/* 内部地址 Tab：按钱包分组（对齐 Wallet Send）。 */
+.walletGroupBlock + .walletGroupBlock {
+  margin-top: var(--spacing-1);
 }
 
-:global(.eds-flotation-menu--scene-address) :global(.boxLabel.boxLabelWrap) {
-  display: inline-flex;
-  flex: 0 1 auto;
+.walletGroupHeader {
+  display: flex;
+  flex-direction: row;
   align-items: center;
-  width: max-content;
-  max-width: 100%;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+  padding-top: var(--spacing-2);
+  padding-bottom: var(--spacing-1);
+  padding-inline: var(--spacing-2);
+  box-sizing: border-box;
+}
+
+.walletGroupHeaderIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--stroke-base-secondary);
+}
+
+.walletGroupHeaderIcon :global(.eds-i-s) {
+  stroke: currentColor;
+}
+
+.walletGroupHeaderIcon :global(.eds-i-f) {
+  fill: none;
+}
+
+.walletGroupHeaderLabel {
+  composes: typography-footnote-strong from global;
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  overflow-wrap: normal;
-  word-break: normal;
+  text-overflow: ellipsis;
+  color: var(--text-base-secondary);
   white-space: nowrap;
-  text-overflow: unset;
 }
 
-:global(.eds-flotation-menu--scene-address) :global(.boxMainGrow) {
-  flex: 0 1 auto;
-}
-
-/* adaptive 菜单：行随内容撑开，上限内地址 … 省略（对齐 Wallet Send）。 */
-:global(.eds-flotation-menu--scene-address.eds-crypto-address-tooltip-menu.eds-flotation-menu--width-adaptive)
-  :global(.eds-flotation-menu-item.boxRootLabelWrap) {
-  width: max-content;
-  min-width: 0;
-  max-width: 100%;
+.walletGroupDivider {
+  flex-shrink: 0;
+  width: 100%;
+  padding-top: var(--spacing-2-5);
+  padding-bottom: var(--spacing-05);
+  padding-inline: var(--spacing-2);
+  box-sizing: border-box;
 }

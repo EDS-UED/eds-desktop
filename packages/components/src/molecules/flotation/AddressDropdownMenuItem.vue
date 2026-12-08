@@ -113,7 +113,6 @@ onBeforeUnmount(() => {
         :copy-label="copyLabel"
         :show-tooltip-copy="showCopy"
         :semantic-truncated="truncateAddress"
-        :menu-alias="alias?.trim() || undefined"
         :measure-class="styles.rowAddress"
         :host-class="styles.rowAddressTooltipHost"
         host-flex

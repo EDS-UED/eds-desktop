@@ -112,6 +112,12 @@
   max-width: 100%;
 }
 
+/* EgTooltip / EgFlotation 根与 trigger 为 inline-flex（min-width:auto），须可收缩才能让 measure 省略。 */
+.hostFlex > *,
+.hostFlex > * > * {
+  min-width: 0;
+}
+
 .deferredMeasure {
   position: absolute;
   width: 0;

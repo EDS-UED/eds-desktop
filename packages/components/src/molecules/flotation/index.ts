@@ -18,8 +18,13 @@ export { default as EgCascadeMenu } from './CascadeMenu.vue';
 export { default as EgAddressDropdownMenu } from './AddressDropdownMenu.vue';
 export { default as EgAddressDropdownMenuBody } from './AddressDropdownMenuBody.vue';
 export { default as EgAddressDropdownMenuItem } from './AddressDropdownMenuItem.vue';
+export { default as EgAddressDropdownMenuWalletGroup } from './AddressDropdownMenuWalletGroup.vue';
 export { default as EgAddressHoverMenu } from './AddressHoverMenu.vue';
-export type { EgAddressDropdownMenuTab } from './addressDropdownMenuTypes';
+export type {
+  EgAddressDropdownMenuTab,
+  EgAddressDropdownMenuWalletGroupModel,
+  EgAddressDropdownMenuWalletGroupRow,
+} from './addressDropdownMenuTypes';
 export {
   ADDRESS_DROPDOWN_MENU_MAX_HEIGHT,
   ADDRESS_DROPDOWN_MENU_MAX_WIDTH,
