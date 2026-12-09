@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { EgDivider } from '../../atoms/divider';
-import { EgFormSubmission } from '../feedback';
 import { useMinerFeeTranslate } from './minerFeeTranslate';
 import MinerFeeBatchTotalSummary from './MinerFeeBatchTotalSummary.vue';
+import MinerFeeTronStubCopy from './MinerFeeTronStubCopy.vue';
 import {
   minerFeeBatchStubMessageKey,
-  minerFeeBatchStubStreamerMessageKey,
   parseMinerFeeBatchStubBlocks,
   resolveMinerFeeBatchStubKind,
   type MinerFeeBatchProfileKind,
@@ -81,78 +80,24 @@ const showBatchTotal = computed(
       type="page"
       :class="styles.minerFeePageInsetDivider"
     />
+    <MinerFeeTronStubCopy
+      v-if="showStub && stubKind === 'tron'"
+      :message="stubMessage"
+    />
     <div
-      v-if="showStub"
-      :class="[
-        stubKind === 'tron' && styles.minerFeeStubTronLayout,
-        stubKind !== 'tron' && styles.minerFeeStubMessageStack,
-      ]"
+      v-else-if="showStub"
+      :class="styles.minerFeeStubMessageStack"
     >
-      <div
-        v-if="stubKind === 'tron'"
-        :class="styles.minerFeeStubMessageStack"
+      <template
+        v-for="(block, index) in stubBlocks"
+        :key="index"
       >
-        <template
-          v-for="(block, index) in stubBlocks"
-          :key="index"
+        <p
+          v-if="block.kind === 'text'"
+          :class="styles.minerFeeStubMessage"
         >
-          <p
-            v-if="block.kind === 'lead' || block.kind === 'text'"
-            :class="styles.minerFeeStubMessage"
-          >
-            {{ block.text }}
-          </p>
-          <div
-            v-else
-            :class="styles.minerFeeStubStepSection"
-          >
-            <p :class="styles.minerFeeStubStepTitle">
-              {{ block.title }}
-            </p>
-            <p :class="styles.minerFeeStubStepBody">
-              {{ block.body }}
-            </p>
-          </div>
-        </template>
-      </div>
-      <EgDivider
-        v-if="stubKind === 'tron'"
-        type="page"
-        :class="styles.minerFeeTronInnerDivider"
-      />
-      <div
-        v-if="stubKind === 'tron'"
-        :class="styles.minerFeeTronActivationFeedback"
-      >
-        <EgFormSubmission
-          type="notes"
-          :text="ui(minerFeeBatchStubStreamerMessageKey())"
-          :show-link="false"
-        />
-      </div>
-      <template v-else>
-        <template
-          v-for="(block, index) in stubBlocks"
-          :key="index"
-        >
-          <p
-            v-if="block.kind === 'lead' || block.kind === 'text'"
-            :class="styles.minerFeeStubMessage"
-          >
-            {{ block.text }}
-          </p>
-          <div
-            v-else
-            :class="styles.minerFeeStubStepSection"
-          >
-            <p :class="styles.minerFeeStubStepTitle">
-              {{ block.title }}
-            </p>
-            <p :class="styles.minerFeeStubStepBody">
-              {{ block.body }}
-            </p>
-          </div>
-        </template>
+          {{ block.text }}
+        </p>
       </template>
     </div>
     <MinerFeeBatchTotalSummary

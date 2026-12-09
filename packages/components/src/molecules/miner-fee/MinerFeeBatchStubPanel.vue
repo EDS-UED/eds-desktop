@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { EgComboPopupButton } from '../combo';
-import { EgDivider } from '../../atoms/divider';
-import { EgFormSubmission } from '../feedback';
 import { provideMinerFeeTranslate, type MinerFeeTranslate } from './minerFeeTranslate';
 import type { MinerFeeConfirmPayload } from './minerFeeTypes';
+import MinerFeeTronStubCopy from './MinerFeeTronStubCopy.vue';
 import {
   minerFeeBatchStubMessageKey,
-  minerFeeBatchStubStreamerMessageKey,
   parseMinerFeeBatchStubBlocks,
   resolveMinerFeeBatchStubKind,
   type MinerFeeBatchProfileKind,
@@ -77,43 +75,10 @@ defineExpose({
       data-miner-fee-screen="list"
       data-miner-fee-scroll-region
     >
-      <div
+      <MinerFeeTronStubCopy
         v-if="stubKind === 'tron'"
-        :class="styles.minerFeeStubTronLayout"
-      >
-        <div :class="styles.minerFeeStubMessageStack">
-          <template
-            v-for="(block, index) in stubBlocks"
-            :key="index"
-          >
-            <p
-              v-if="block.kind === 'lead' || block.kind === 'text'"
-              :class="styles.minerFeeStubMessage"
-            >
-              {{ block.text }}
-            </p>
-            <div
-              v-else
-              :class="styles.minerFeeStubStepSection"
-            >
-              <p :class="styles.minerFeeStubStepTitle">
-                {{ block.title }}
-              </p>
-              <p :class="styles.minerFeeStubStepBody">
-                {{ block.body }}
-              </p>
-            </div>
-          </template>
-        </div>
-        <EgDivider type="page" :class="styles.minerFeeTronInnerDivider" />
-        <div :class="styles.minerFeeTronActivationFeedback">
-          <EgFormSubmission
-            type="notes"
-            :text="translate(minerFeeBatchStubStreamerMessageKey())"
-            :show-link="false"
-          />
-        </div>
-      </div>
+        :message="stubMessage"
+      />
       <template v-else>
         <template
           v-for="(block, index) in stubBlocks"

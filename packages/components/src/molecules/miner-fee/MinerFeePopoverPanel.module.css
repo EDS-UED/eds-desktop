@@ -1284,6 +1284,10 @@
   gap: var(--spacing-2);
 }
 
+.minerFeeStubTronRulesLink {
+  align-self: flex-start;
+}
+
 .minerFeeStubStepSection {
   display: flex;
   flex-direction: column;

@@ -98,6 +98,11 @@ const SHOWCASE_GAS_FEE_UI_TEXT: Record<string, string> = {
   'Miner fee detail tron value activation segment': '{trx}TRX 地址激活费用',
   'Miner fee operations rate unit xlm': 'Stroops / 操作',
   'Miner fee operations rate unit xrp': 'Drops / 操作',
+  'Miner fee batch stub tron':
+    'TRON 网络的矿工费将根据发送方地址类型（子地址、钱包地址）自动采用能量代付、消耗地址资源、燃烧 TRX 其中一种方式扣除，实际费用以链上执行结果为准。',
+  'Miner fee tron deduction rules link': '了解矿工费扣费规则',
+  'Miner fee batch stub tron streamer':
+    '为避免产生额外矿工费支出，请确保团队账户余额充足，以便正常触发矿工费代付。',
 };
 
 export function resolveShowcaseGasFeeUiText(key: string): string {
