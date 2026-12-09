@@ -7,6 +7,7 @@ import {
   nextTick,
   onBeforeUnmount,
   onMounted,
+  onUpdated,
   ref,
   useSlots,
   watch,
@@ -149,6 +150,23 @@ const tableWrapperRef = ref<HTMLElement | null>(null);
 const tableContentRef = ref<HTMLElement | null>(null);
 const headerCellRefs = ref<Array<{ resetSort?: () => void } | null>>([]);
 const size = ref({ width: 0, height: 0 });
+const layoutChromeInset = ref({ top: 0, bottom: 0 });
+
+function readLayoutChromeInsetPx(): { top: number; bottom: number } {
+  const root = tableWrapperRef.value;
+  if (!root) return { top: 0, bottom: 0 };
+  const style = getComputedStyle(root);
+  const top = Number.parseFloat(style.getPropertyValue('--eds-layout-chrome-inset-top'));
+  const bottom = Number.parseFloat(style.getPropertyValue('--eds-layout-chrome-inset-bottom'));
+  return {
+    top: Number.isFinite(top) && top > 0 ? top : 0,
+    bottom: Number.isFinite(bottom) && bottom > 0 ? bottom : 0,
+  };
+}
+
+function syncLayoutMetrics() {
+  layoutChromeInset.value = readLayoutChromeInsetPx();
+}
 const clientViewportWidth = ref(
   typeof document !== 'undefined' ? document.documentElement.clientWidth : 0,
 );
@@ -297,7 +315,12 @@ const loadingBarHeight = computed(() => (showLoadingBar.value ? LOADING_BAR_HEIG
 const ROW_GAP_PX = 1;
 
 const listBodyLayout = computed(() => {
-  const available = Math.max(0, size.value.height - props.headerHeight);
+  const insetTop = layoutChromeInset.value.top;
+  const insetBottom = layoutChromeInset.value.bottom;
+  const available = Math.max(
+    0,
+    size.value.height - props.headerHeight - insetTop - insetBottom,
+  );
   const dataCount = props.dataList.length;
   const loadingH = loadingBarHeight.value;
   const dataH = dataCount * props.columnHeight;
@@ -308,14 +331,13 @@ const listBodyLayout = computed(() => {
   let contentHeight = loadingH + dataH + rowGaps;
   let overflows = available > 0 && contentHeight > available;
 
+  /** 斑马纹空白行铺到列表底边（含 Paginer overlay 下方），末行不足一行由 tableContent 裁切。 */
+  const fillTarget = Math.max(0, size.value.height - props.headerHeight - insetTop);
   let blankCount = 0;
-  if (!overflows && dataCount > 0 && available > contentHeight) {
-    let slack = available - contentHeight;
-    while (slack >= props.columnHeight + ROW_GAP_PX) {
-      blankCount += 1;
-      contentHeight += props.columnHeight + ROW_GAP_PX;
-      slack -= props.columnHeight + ROW_GAP_PX;
-    }
+  if (!overflows && dataCount > 0 && fillTarget > contentHeight) {
+    const pitch = props.columnHeight + ROW_GAP_PX;
+    blankCount = Math.ceil((fillTarget - contentHeight) / pitch);
+    contentHeight += blankCount * pitch;
   }
 
   return { available, contentHeight, overflows, blankCount };
@@ -967,6 +989,10 @@ function onViewportResize() {
   }, RESIZE_DEBOUNCE_MS);
 }
 
+onUpdated(() => {
+  syncLayoutMetrics();
+});
+
 onMounted(() => {
   syncClientViewportWidth();
   window.addEventListener('resize', onViewportResize, { passive: true });
@@ -983,6 +1009,7 @@ onMounted(() => {
         width: entry.contentRect.width,
         height: entry.contentRect.height,
       };
+      syncLayoutMetrics();
       if (!selectAnimating.value) {
         syncColumnWidthSnapshots();
       }
@@ -994,6 +1021,7 @@ onMounted(() => {
     width: tableWrapperRef.value.clientWidth,
     height: tableWrapperRef.value.clientHeight,
   };
+  syncLayoutMetrics();
   emit('update:pagination-locked', selectMode.value);
   syncColumnWidthSnapshots();
   nextTick(() => {
