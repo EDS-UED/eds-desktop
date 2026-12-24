@@ -6,7 +6,7 @@ export type {
 } from './button';
 
 export { EgIconButton } from './icon-button';
-export type { IconButtonShape, IconButtonSize, IconButtonMotion } from './icon-button';
+export type { IconButtonShape, IconButtonSize, IconButtonMotion, IconButtonTone } from './icon-button';
 
 export { EgIconProButton } from './icon-button-pro';
 

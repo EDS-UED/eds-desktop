@@ -19,6 +19,15 @@ export const iconButtonPropRows: DocPropRow[] = [
     ),
   },
   {
+    name: 'tone',
+    type: "'standard' | 'brand'",
+    defaultValue: "'standard'",
+    description: showcaseText(
+      'Icon color: standard (default) or brand (stroke-color-brand).',
+      '图标颜色：标准（默认）或品牌（stroke-color-brand）。',
+    ),
+  },
+  {
     name: 'size',
     type: "'lg' | 'md' | 'sm' | 'xs'",
     defaultValue: "'lg'",

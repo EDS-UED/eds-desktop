@@ -53,8 +53,10 @@ export const udunModuleMenuBusinessTitles = [
   'Approval',
   'Developer',
   'Bill',
+  'Risk Control',
   'Manage',
   'Auto-Signing',
+  'Account Settings',
 ] as const;
 
 export type CregisModuleMenuBusinessTitle = (typeof cregisModuleMenuBusinessTitles)[number];
@@ -67,9 +69,9 @@ export const DEFAULT_UDUN_MODULE_MENU_BUSINESS_TITLE: UdunModuleMenuBusinessTitl
 export const cregisModuleMenuBusinessTitlesWithFlotationTitle: readonly CregisModuleMenuBusinessTitle[] =
   ['Wallet', 'WaaS', 'Payment Engine'];
 
-/** UDun：标题走 EgFlotation Combo（暂无；按需扩展）。 */
+/** UDun：标题走 EgFlotation Combo（Wallet 钱包切换，与 Cregis Wallet 同型）。 */
 export const udunModuleMenuBusinessTitlesWithFlotationTitle: readonly UdunModuleMenuBusinessTitle[] =
-  [];
+  ['Wallet'];
 
 export function moduleMenuBusinessTitlesForScenario(
   scenario: ModuleMenuBusinessScenario,
@@ -401,10 +403,186 @@ export const cregisModuleMenuByTitle: Partial<
   'Account Settings': cregisAccountSettingsModuleMenuGroups,
 };
 
-/** UDun 菜单组数据 — 待业务定稿；未列出的模块回退 `moduleMenuFallbackGroups`。 */
+/** UDun Wallet — 钱包二级菜单。 */
+const udunWalletModuleMenuGroups: ModuleMenuPresetGroup[] = [
+  {
+    items: [{ label: 'Assets', icon: 'eds-coin-btc' }],
+  },
+  {
+    title: 'Trade',
+    items: [
+      { label: 'Send', icon: 'eds-arrow-up' },
+      { label: 'Receive', icon: 'eds-arrow-down' },
+      {
+        label: 'Transactions',
+        icon: 'eds-coin-trading',
+        tier: 2,
+        subitems: [
+          { label: 'Processing', icon: 'eds-clocks' },
+          { label: 'History', icon: 'eds-history' },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Address',
+    items: [
+      { label: 'Address Management', icon: 'eds-address-books' },
+      { label: 'Address Balance', icon: 'eds-crypto-amount' },
+    ],
+  },
+  {
+    title: 'Collections',
+    items: [
+      { label: 'Rule Configuration', icon: 'eds-list-configure' },
+      { label: 'Execution Records', icon: 'eds-arrow-reply-all-email' },
+      {
+        label: 'Collection Record',
+        icon: 'eds-gather',
+        tier: 2,
+        subitems: [
+          { label: 'Processing', icon: 'eds-clocks' },
+          { label: 'History', icon: 'eds-history' },
+        ],
+      },
+    ],
+  },
+  {
+    items: [{ label: 'Wallet Settings', icon: 'eds-wallet-set' }],
+  },
+];
+
+/** UDun Approval — 审批二级菜单。 */
+const udunApprovalModuleMenuGroups: ModuleMenuPresetGroup[] = [
+  {
+    title: 'Pending Approval',
+    items: [
+      { label: 'API Withdrawal', icon: 'eds-arrow-withdrawal' },
+      { label: 'Manual Transfer', icon: 'eds-convert' },
+    ],
+  },
+  {
+    title: 'Pending Signature',
+    items: [
+      {
+        label: 'API Withdrawal',
+        icon: 'eds-arrow-withdrawal',
+        message: '13',
+        messageType: 'danger',
+        focusBackground: 'same-white',
+      },
+      {
+        label: 'Manual Transfer',
+        icon: 'eds-convert',
+        message: '10',
+        messageType: 'danger',
+        focusBackground: 'same-white',
+      },
+    ],
+  },
+  {
+    title: 'Processed',
+    items: [
+      { label: 'Approved', icon: 'eds-text-approved' },
+      { label: 'Signed', icon: 'eds-text-signed' },
+    ],
+  },
+  {
+    items: [
+      { label: 'All', icon: 'eds-list-square' },
+      {
+        label: 'Initiated by Me',
+        icon: 'eds-list-square',
+        avatar: { name: 'Point', colorIndex: 10, size: 'xs' },
+      },
+    ],
+  },
+];
+
+/** UDun Developer — 开发者二级菜单。 */
+const udunDeveloperModuleMenuGroups: ModuleMenuPresetGroup[] = [
+  {
+    items: [
+      { label: 'API Integration', icon: 'eds-api-connector' },
+      { label: 'IP Whitelist', icon: 'eds-text-whitelist' },
+    ],
+  },
+  {
+    title: 'Callbacks',
+    items: [
+      { label: 'Error Callback', icon: 'eds-arrow-callback' },
+      { label: 'History Callback', icon: 'eds-history' },
+      { label: 'Setting', icon: 'eds-gear' },
+    ],
+  },
+];
+
+/** UDun Manage — 管理二级菜单。 */
+const udunManageModuleMenuGroups: ModuleMenuPresetGroup[] = [
+  {
+    title: 'Subscription',
+    items: [
+      { label: 'Account', icon: 'eds-usd-accounting' },
+      { label: 'Benefits', icon: 'eds-diamond' },
+      { label: 'Subscription Order', icon: 'eds-text-order' },
+    ],
+  },
+  {
+    title: 'Team',
+    items: [
+      { label: 'Member', icon: 'eds-team' },
+      { label: 'Address Book', icon: 'eds-associates' },
+      { label: 'Merchant Information', icon: 'eds-real-name' },
+    ],
+  },
+];
+
+/** UDun Auto-Signing — 自动签名二级菜单。 */
+const udunAutoSigningModuleMenuGroups: ModuleMenuPresetGroup[] = [
+  {
+    items: [
+      { label: 'Rule Configuration', icon: 'eds-list-configure' },
+      { label: 'Execution Record', icon: 'eds-history' },
+      { label: 'Log', icon: 'eds-text-journal' },
+    ],
+  },
+];
+
+/** UDun Account Settings — 底栏「设置」二级菜单。 */
+const udunAccountSettingsModuleMenuGroups: ModuleMenuPresetGroup[] = [
+  {
+    items: [
+      { label: 'Account Security', icon: 'eds-asafety' },
+      { label: 'Preference', icon: 'eds-user-preference' },
+      { label: 'MPC Network', icon: 'eds-network-server' },
+      { label: 'About UDun', icon: 'eds-information' },
+    ],
+  },
+];
+
+/** UDun Risk Control — 风控二级菜单。 */
+const udunRiskControlModuleMenuGroups: ModuleMenuPresetGroup[] = [
+  {
+    items: [
+      { label: 'Query Records', icon: 'eds-text-search' },
+      { label: 'Auto Rules', icon: 'eds-text-logs-automation' },
+      { label: 'Logs', icon: 'eds-text-journal' },
+    ],
+  },
+];
+
+/** UDun 菜单组数据；未列出的模块回退 `moduleMenuFallbackGroups`。 */
 export const udunModuleMenuByTitle: Partial<
   Record<UdunModuleMenuBusinessTitle, ModuleMenuPresetGroup[]>
-> = {};
+> = {
+  Wallet: udunWalletModuleMenuGroups,
+  Approval: udunApprovalModuleMenuGroups,
+  Developer: udunDeveloperModuleMenuGroups,
+  Manage: udunManageModuleMenuGroups,
+  'Auto-Signing': udunAutoSigningModuleMenuGroups,
+  'Risk Control': udunRiskControlModuleMenuGroups,
+  'Account Settings': udunAccountSettingsModuleMenuGroups,
+};
 
 export function getCregisModuleMenuGroups(title: string): ModuleMenuPresetGroup[] {
   return (

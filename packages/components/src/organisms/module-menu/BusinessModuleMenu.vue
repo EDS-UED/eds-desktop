@@ -83,7 +83,9 @@ const menuTitle = computed(() =>
 );
 
 const usesWalletTitleMenu = computed(
-  () => props.scenario === 'cregis' && moduleTitle.value === 'Wallet',
+  () =>
+    moduleTitle.value === 'Wallet' &&
+    (props.scenario === 'cregis' || props.scenario === 'udun'),
 );
 
 const walletFlotationSourceItems = computed(() =>

@@ -1,6 +1,11 @@
 import { showcaseDefaultIconName } from '@/views/shared/showcaseIcons';
 import { cregisNavBarDeclarativeProps } from '@/presets/nav/cregisNavBarDeclarative';
-import { navBarCustomizeDefaults } from './organismTemplateDocData';
+import { udunNavBarDeclarativeProps } from '@/presets/nav/udunNavBarDeclarative';
+import {
+  isNavBarShowModuleLabelsCustomize,
+  isNavBarWideCustomize,
+  navBarCustomizeDefaults,
+} from './organismTemplateDocData';
 
 const GENERIC_ICON_NAMES = new Set<string>([showcaseDefaultIconName, 'eds-add']);
 
@@ -15,10 +20,23 @@ export function buildCregisNavBarCustomizeDefaults(): Record<string, unknown> {
     ...navBarCustomizeDefaults,
     ...cregisNavBarDeclarativeProps,
     scenario: 'cregis',
-    navBarWidth: '74',
+    navBarStyle: 'concise',
     moduleCount: String(cregisNavBarDeclarativeProps.moduleCount),
     appEntryCount: String(cregisNavBarDeclarativeProps.appEntryCount),
     showDivider: true,
+  };
+}
+
+export function buildUDunNavBarCustomizeDefaults(): Record<string, unknown> {
+  return {
+    ...navBarCustomizeDefaults,
+    ...udunNavBarDeclarativeProps,
+    scenario: 'udun',
+    navBarStyle: 'concise',
+    moduleCount: String(udunNavBarDeclarativeProps.moduleCount),
+    appEntryCount: String(udunNavBarDeclarativeProps.appEntryCount),
+    showDivider: true,
+    corporationLabel: 'G',
   };
 }
 
@@ -29,7 +47,7 @@ export function buildNavBarDeclarativePropsFromCustomize(
   const props: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(state)) {
-    if (key === 'scenario' || key === 'navBarWidth') continue;
+    if (key === 'scenario' || key === 'navBarStyle' || key === 'navBarWidth') continue;
     props[key] = value;
   }
 
@@ -47,6 +65,12 @@ export function buildNavBarDeclarativePropsFromCustomize(
 
   if (options?.wide != null) {
     props.wide = options.wide;
+  } else if ('wide' in state || 'navBarWidth' in state) {
+    props.wide = isNavBarWideCustomize(state);
+  }
+
+  if ('navBarStyle' in state || 'showModuleLabels' in state) {
+    props.showModuleLabels = isNavBarShowModuleLabelsCustomize(state);
   }
 
   return props;
@@ -71,6 +95,11 @@ export function healNavBarCustomizeState(
       state[key] = value;
     }
   }
+
+  if (state.navBarStyle !== 'concise' && state.navBarStyle !== 'professional') {
+    state.navBarStyle = 'concise';
+  }
+  delete state.navBarWidth;
 
   const appEntryCount = Number(state.appEntryCount);
   if (!Number.isFinite(appEntryCount) || appEntryCount <= 0) return;

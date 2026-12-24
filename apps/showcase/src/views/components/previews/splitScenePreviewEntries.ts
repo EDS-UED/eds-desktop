@@ -93,6 +93,15 @@ export const splitScenePreviewEntries: ComponentPreviewEntry[] = [
     usesComponentDocHeader: true,
   },
   {
+    slug: 'nav-bar-scene-udun',
+    title: 'UDun',
+    component: defineScenePreview('NavBarUdunPreview', NavBarPreview, {
+      initialScenario: 'udun' satisfies NavBarScenario,
+      pageTitle: 'UDun',
+    }),
+    usesComponentDocHeader: true,
+  },
+  {
     slug: 'module-menu-scene-cregis',
     title: 'Cregis',
     component: defineScenePreview('ModuleMenuCregisPreview', ModuleMenuPreview, {

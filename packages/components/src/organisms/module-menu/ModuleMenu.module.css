@@ -18,6 +18,11 @@
   --eds-module-menu-width: calc(var(--scale-50) + var(--scale-20));
 }
 
+/** UDun 默认宽 225（scale-50 + scale-6 + scale-025）；wide 仍走 280。本体 / Cregis 不套此 class。 */
+.root:global(.eds-module-menu--udun):not(.rootWide) {
+  --eds-module-menu-width: calc(var(--scale-50) + var(--scale-6) + var(--scale-025));
+}
+
 /** 无 default slot（仅 #title，如 WaaS 项目切换）— 不撑满父级高度、不保留空白 crumb 区。 */
 .rootTitleOnly {
   height: auto;

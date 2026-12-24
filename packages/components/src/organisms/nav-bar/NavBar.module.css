@@ -34,6 +34,52 @@
   align-items: flex-start;
 }
 
+/** UDun 窄栏 72（scale-18）；本体 / Cregis 仍为 scale-18 + scale-05（74）。 */
+:global(.eds-nav-bar-shell.eds-nav-bar--udun) > .root:not(.rootWide) {
+  --eds-nav-bar-width: var(--scale-18);
+}
+
+/* 简洁（showModuleLabels=false）：模块图标点击区为 scale-10 正方形 */
+.rootConcise .moduleItem {
+  max-width: var(--scale-10);
+}
+
+.rootConcise .moduleIconButton {
+  width: var(--scale-10);
+  height: var(--scale-10);
+  padding: 0;
+}
+
+/* 简洁：企业标识 ↔ 模块区 spacing-4；模块间 spacing-3；主模块区 ↔ 分隔线 spacing-4 */
+.rootConcise .corporation {
+  padding-block-end: var(--spacing-0);
+}
+
+.rootConcise .moduleRegion {
+  padding-block-start: var(--spacing-4);
+}
+
+.rootConcise .moduleCombo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: var(--spacing-4);
+}
+
+.rootConcise .moduleGroup,
+.rootConcise .appEntryItems {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: var(--spacing-3);
+}
+
+.rootConcise .bottomIcons {
+  gap: var(--spacing-1-5);
+}
+
 .rootWide .corporation {
   align-items: flex-start;
   gap: var(--spacing-2);
@@ -907,4 +953,53 @@
   display: block;
   flex-shrink: 0;
   line-height: 0;
+}
+
+.brandFooterHost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  font: inherit;
+  color: inherit;
+}
+
+.brandFooterIcon {
+  display: block;
+  flex-shrink: 0;
+  width: calc(var(--scale-5) + var(--scale-05));
+  height: calc(var(--scale-5) + var(--scale-05));
+  line-height: 0;
+}
+
+.brandFooterVersion {
+  max-width: 100%;
+  color: var(--text-base-tertiary);
+  font-size: var(--eds-bar-size);
+  font-weight: var(--eds-bar-weight);
+  line-height: var(--eds-bar-line-height);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 与 TextOverflowTooltip / DataList overflow panel 一致 */
+:global(.eds-nav-bar-hover-label-tooltip) :global(.eds-tooltip-panel) {
+  box-sizing: border-box;
+  padding: var(--spacing-1) var(--spacing-2);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.navBarHoverTooltipLabel {
+  display: block;
+  font-family: var(--eds-family-sans);
+  font-size: var(--eds-body-medium-size);
+  font-weight: var(--eds-body-medium-weight);
+  line-height: var(--eds-body-medium-line-height);
+  color: var(--text-base-primary);
+  white-space: nowrap;
 }

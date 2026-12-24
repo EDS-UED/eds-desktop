@@ -70,6 +70,7 @@ import {
   createCregisModuleMenuShowcaseTranslate,
   translateCregisModuleMenuPresetGroups,
 } from '@/presets/module-menu/cregisModuleMenuShowcaseTranslate';
+import { createUdunModuleMenuShowcaseTranslate } from '@/presets/module-menu/udunModuleMenuShowcaseTranslate';
 import {
   buildModuleMenuBusinessUsageSnippet,
   resolveModuleMenuSceneComponentTag,
@@ -199,9 +200,10 @@ const moduleMenuTitleUsesTrigger = computed(() => {
   return isModuleMenuTitlePresetKind(customize);
 });
 
-const moduleMenuBusinessTitleControls = computed(() =>
-  buildModuleMenuBusinessTitleCustomizeControls(businessScenario.value),
-);
+const moduleMenuBusinessTitleControls = computed(() => {
+  void locale.value;
+  return buildModuleMenuBusinessTitleCustomizeControls(businessScenario.value, locale.value);
+});
 
 const docPropRows = computed(() => {
   if (isEdsScenario.value) return moduleMenuPropRows;
@@ -275,8 +277,14 @@ const cregisModuleMenuTranslate = computed(() =>
   createCregisModuleMenuShowcaseTranslate(locale.value),
 );
 
+const udunModuleMenuTranslate = computed(() =>
+  createUdunModuleMenuShowcaseTranslate(locale.value),
+);
+
 const displayBusinessGroups = computed(() =>
-  translateCregisModuleMenuPresetGroups(businessGroups.value, locale.value),
+  businessScenario.value === 'udun'
+    ? businessGroups.value
+    : translateCregisModuleMenuPresetGroups(businessGroups.value, locale.value),
 );
 
 function parseGroupSort(value: unknown, fallbackIndex: number): number {
@@ -457,7 +465,7 @@ const previewGroups = computed((): PreviewGroup[] => {
             v-else-if="isBusinessScenario && businessScenario === 'udun'"
             :key="`${customize.scenario}-${businessModuleTitle}`"
             :title="businessModuleTitle as UdunModuleMenuBusinessTitle"
-            :groups="businessGroups"
+            :translate="udunModuleMenuTranslate"
             :wide="Boolean(customize.wide)"
             :show-edge-divider="Boolean(customize.showEdgeDivider)"
           />

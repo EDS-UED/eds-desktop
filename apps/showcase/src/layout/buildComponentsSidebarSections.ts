@@ -72,7 +72,7 @@ const MOLECULES_SIDEBAR_GROUPS: Array<{ label: string; slugs: string[] }> = [
 ];
 
 /** 侧栏不展示的组件族（保留右侧 Scenes 等子路由）。 */
-const SIDEBAR_EXCLUDED_FAMILY_SLUGS = new Set(['data-grid']);
+const SIDEBAR_EXCLUDED_FAMILY_SLUGS = new Set<string>();
 
 function mapFamily(item: CatalogItem): ComponentsSidebarFamily {
   return {

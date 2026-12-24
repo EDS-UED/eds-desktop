@@ -1,5 +1,6 @@
 import { processSvg, type IconFillTone, type IconKind, type ProcessedIcon } from './processSvg';
 import edsApplication5Raw from '../avatar/eds-application-5.svg?raw';
+import edsApplication15Raw from '../avatar/eds-application-15.svg?raw';
 import edsApplication21Raw from '../avatar/eds-application-21.svg?raw';
 import edsApplication22Raw from '../avatar/eds-application-22.svg?raw';
 import edsHierarchyRaw from './eds-hierarchy.svg?raw';
@@ -26,6 +27,7 @@ const svgModules: Record<string, string> = { ...iconSvgModules };
 /** 显式注册：新加入 avatar 的 eds-* 图标在 dev 下 glob 需重启才生效，静态 import 可立即 HMR。 */
 const EXPLICIT_AVATAR_ICONS: Record<string, string> = {
   'eds-application-5': edsApplication5Raw,
+  'eds-application-15': edsApplication15Raw,
   'eds-application-21': edsApplication21Raw,
   'eds-application-22': edsApplication22Raw,
 };

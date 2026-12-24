@@ -32,6 +32,7 @@ const emit = defineEmits<{
 
 <template>
   <BusinessModuleMenu
+    class="eds-module-menu--udun"
     scenario="udun"
     :title="title"
     :translate="translate"

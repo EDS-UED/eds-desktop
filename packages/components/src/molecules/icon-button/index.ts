@@ -4,4 +4,5 @@ export type {
   IconButtonOutlineStyle,
   IconButtonSize,
   IconButtonMotion,
+  IconButtonTone,
 } from './IconButton.vue';

@@ -2,6 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, useId, useSlots } from 'vue';
 import styles from './NavBar.module.css';
 import { useNavBarModuleFocus } from './navBarModuleFocus';
+import NavBarHoverLabelTooltip from './NavBarHoverLabelTooltip.vue';
+import { useNavBarShowModuleLabels } from './navBarShowModuleLabels';
 import { useNavBarWide } from './navBarWide';
 
 withDefaults(
@@ -24,6 +26,7 @@ const slots = useSlots();
 const itemId = useId();
 const moduleFocus = useNavBarModuleFocus();
 const wide = useNavBarWide();
+const showModuleLabels = useNavBarShowModuleLabels();
 
 const isFocused = computed(() => moduleFocus?.focusedId.value === itemId);
 
@@ -72,42 +75,50 @@ function onModuleButtonClick(event: MouseEvent) {
           <slot name="focusIcon" />
         </span>
       </span>
-      <span :class="[styles.moduleRowLabel, active && styles.moduleRowLabelActive]">{{ label }}</span>
+      <span
+        v-if="showModuleLabels"
+        :class="[styles.moduleRowLabel, active && styles.moduleRowLabelActive]"
+      >{{ label }}</span>
       <span v-if="showReddot" :class="styles.moduleRowReddot" aria-hidden="true" />
     </button>
     <template v-else>
-      <div :class="styles.moduleIconHost">
-        <button
-          type="button"
-          :class="[
-            styles.moduleIconButton,
-            itemMotionClass,
-            isFocused && styles.moduleIconButtonFocused,
-          ]"
-          :aria-label="label"
-          :aria-current="active ? 'page' : undefined"
-          :aria-pressed="isFocused"
-          @click="onModuleButtonClick"
-        >
-          <span
+      <NavBarHoverLabelTooltip :label="label">
+        <div :class="styles.moduleIconHost">
+          <button
+            type="button"
             :class="[
-              styles.moduleIconGlyph,
-              !appEntry && itemMotionClass,
-              slots.focusIcon && !appEntry && styles.moduleIconGlyphWithFocus,
-              appEntry && styles.moduleIconGlyphAppEntry,
+              styles.moduleIconButton,
+              itemMotionClass,
+              isFocused && styles.moduleIconButtonFocused,
             ]"
+            :aria-label="label"
+            :aria-current="active ? 'page' : undefined"
+            :aria-pressed="isFocused"
+            @click="onModuleButtonClick"
           >
-            <span :class="styles.moduleIconDefault">
-              <slot />
+            <span
+              :class="[
+                styles.moduleIconGlyph,
+                !appEntry && itemMotionClass,
+                slots.focusIcon && !appEntry && styles.moduleIconGlyphWithFocus,
+                appEntry && styles.moduleIconGlyphAppEntry,
+              ]"
+            >
+              <span :class="styles.moduleIconDefault">
+                <slot />
+              </span>
+              <span v-if="slots.focusIcon && !appEntry" :class="styles.moduleIconFocus">
+                <slot name="focusIcon" />
+              </span>
             </span>
-            <span v-if="slots.focusIcon && !appEntry" :class="styles.moduleIconFocus">
-              <slot name="focusIcon" />
-            </span>
-          </span>
-        </button>
-        <span v-if="showReddot" :class="styles.moduleReddot" aria-hidden="true" />
-      </div>
-      <span :class="[styles.moduleLabel, active && styles.moduleLabelActive]">
+          </button>
+          <span v-if="showReddot" :class="styles.moduleReddot" aria-hidden="true" />
+        </div>
+      </NavBarHoverLabelTooltip>
+      <span
+        v-if="showModuleLabels"
+        :class="[styles.moduleLabel, active && styles.moduleLabelActive]"
+      >
         <span :class="styles.moduleLabelPaint" aria-hidden="true">{{ label }}</span>
         <span :class="styles.moduleLabelSizer">{{ label }}</span>
       </span>

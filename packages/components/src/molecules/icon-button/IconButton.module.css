@@ -72,6 +72,18 @@
   color: var(--stroke-base-quaternary);
 }
 
+.toneBrand .symbol,
+.toneBrand:hover:not(:disabled):not(.isDisabled) .symbol,
+.toneBrand:focus-visible:not(:disabled):not(.isDisabled) .symbol,
+.toneBrand:active:not(:disabled):not(.isDisabled) .symbol {
+  color: var(--stroke-color-brand);
+}
+
+.toneBrand:disabled .symbol,
+.toneBrand.isDisabled .symbol {
+  color: var(--stroke-base-quaternary);
+}
+
 /* ── Icon sizes (Figma symbol scale) ── */
 
 .lg .symbol,

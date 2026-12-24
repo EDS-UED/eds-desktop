@@ -3,7 +3,7 @@ import { computed, watch } from 'vue';
 import { useShowcaseDisplayText } from '@/composables/useShowcaseDisplayText';
 import { useShowcaseLocale } from '@/composables/useShowcaseLocale';
 import { showcaseText } from '@/data/showcasePropLabels';
-import { EgCregisNavBar, EgNavBar } from '@eds/desktop-components';
+import { EgCregisNavBar, EgNavBar, EgUDunNavBar } from '@eds/desktop-components';
 import ComponentDocLayout from '@/views/shared/componentDoc/ComponentDocLayout.vue';
 import { createDocCustomizeState } from '@/views/shared/componentDoc/customizeState';
 import CustomizePanel from '@/views/shared/componentDoc/CustomizePanel.vue';
@@ -12,14 +12,18 @@ import docStyles from '@/views/shared/componentDoc/ComponentDocLayout.module.css
 import styles from './InputPreview.module.css';
 import organismStyles from './OrganismPreview.module.css';
 import NavBarPreviewNest from './NavBarPreviewNest.vue';
+import { createUdunModuleMenuShowcaseTranslate } from '@/presets/module-menu/udunModuleMenuShowcaseTranslate';
 import {
   buildCregisNavBarCustomizeDefaults,
+  buildUDunNavBarCustomizeDefaults,
   buildNavBarDeclarativePropsFromCustomize,
   healNavBarCustomizeState,
 } from './navBarPreviewCustomize';
 import {
   ORGANISM_IMPORT,
   cregisNavBarPropRows,
+  isNavBarShowModuleLabelsCustomize,
+  isNavBarWideCustomize,
   navBarAppEntryLabelCustomizeControls,
   navBarCustomizeControls,
   navBarCustomizeDefaults,
@@ -55,11 +59,11 @@ const resolvedAppEntryNamePanelTitle = computed(() => {
   return display(appEntryNamePanelTitle);
 });
 
-const customizeDefaults = computed(() =>
-  lockedScenario.value === 'cregis'
-    ? buildCregisNavBarCustomizeDefaults()
-    : navBarCustomizeDefaults,
-);
+const customizeDefaults = computed(() => {
+  if (lockedScenario.value === 'cregis') return buildCregisNavBarCustomizeDefaults();
+  if (lockedScenario.value === 'udun') return buildUDunNavBarCustomizeDefaults();
+  return navBarCustomizeDefaults;
+});
 
 const customize = createDocCustomizeState<typeof navBarCustomizeDefaults>(
   customizeDefaults.value,
@@ -76,40 +80,58 @@ const isNavBarScenario = computed(
   () => (lockedScenario.value ?? customize.scenario) === 'nav-bar',
 );
 
-const docAnchorId = computed(() =>
-  lockedScenario.value === 'cregis' ? 'nav-bar-scene-cregis' : 'nav-bar',
-);
+const docAnchorId = computed(() => {
+  if (lockedScenario.value === 'cregis') return 'nav-bar-scene-cregis';
+  if (lockedScenario.value === 'udun') return 'nav-bar-scene-udun';
+  return 'nav-bar';
+});
 
 const docTitle = computed(() => props.pageTitle ?? 'NavBar');
 
-const docComponentTag = computed(() =>
-  lockedScenario.value === 'cregis' ? 'EgCregisNavBar' : 'EgNavBar',
-);
+const docComponentTag = computed(() => {
+  if (lockedScenario.value === 'cregis') return 'EgCregisNavBar';
+  if (lockedScenario.value === 'udun') return 'EgUDunNavBar';
+  return 'EgNavBar';
+});
 
-const docImportCode = computed(() =>
-  lockedScenario.value === 'cregis'
-    ? `import { EgCregisNavBar } from '@eds/desktop-components';`
-    : ORGANISM_IMPORT,
-);
+const docImportCode = computed(() => {
+  if (lockedScenario.value === 'cregis') {
+    return `import { EgCregisNavBar } from '@eds/desktop-components';`;
+  }
+  if (lockedScenario.value === 'udun') {
+    return `import { EgUDunNavBar } from '@eds/desktop-components';`;
+  }
+  return ORGANISM_IMPORT;
+});
+
+const presetNavBarComponent = computed(() => {
+  if (lockedScenario.value === 'udun') return EgUDunNavBar;
+  return EgCregisNavBar;
+});
 
 const docPropRows = computed(() => (isNavBarScenario.value ? navBarPropRows : cregisNavBarPropRows));
 
 const docSlotRows = computed(() => (isNavBarScenario.value ? navBarSlotRows : []));
 
-const isNavBarWide = computed(() => customize.navBarWidth === '210');
+const isNavBarWide = computed(() => isNavBarWideCustomize(customize));
 
 const navBarDeclarativePreviewProps = computed(() =>
-  buildNavBarDeclarativePropsFromCustomize(customize, { wide: isNavBarWide.value }),
+  buildNavBarDeclarativePropsFromCustomize(customize, {
+    wide: isNavBarWide.value,
+  }),
 );
+
+const udunNavBarTranslate = computed(() => createUdunModuleMenuShowcaseTranslate(locale.value));
 
 const docUsageSnippet = computed(() => {
   const defaults = customizeDefaults.value as Record<string, unknown>;
   const declarativeDefaults = buildNavBarDeclarativePropsFromCustomize(defaults, { wide: false });
 
   if (!isNavBarScenario.value) {
-    return buildVueSelfClosingSnippet('EgCregisNavBar', navBarDeclarativePreviewProps.value, {
+    const tag = lockedScenario.value === 'udun' ? 'EgUDunNavBar' : 'EgCregisNavBar';
+    return buildVueSelfClosingSnippet(tag, navBarDeclarativePreviewProps.value, {
       defaults: declarativeDefaults,
-      omitKeys: ['scenario', 'navBarWidth'],
+      omitKeys: ['scenario', 'navBarStyle', 'navBarWidth'],
     });
   }
 
@@ -118,10 +140,11 @@ const docUsageSnippet = computed(() => {
     {
       ...customize,
       wide: isNavBarWide.value,
+      showModuleLabels: isNavBarShowModuleLabelsCustomize(customize),
     },
     {
       defaults: { ...navBarCustomizeDefaults, wide: false },
-      omitKeys: ['scenario', 'navBarWidth'],
+      omitKeys: ['scenario', 'navBarStyle', 'navBarWidth'],
     },
   );
 });
@@ -162,7 +185,12 @@ function resetNavBarCustomize() {
           ]"
         >
           <NavBarPreviewNest v-if="isNavBarScenario" :customize="customize" />
-          <EgCregisNavBar v-else v-bind="navBarDeclarativePreviewProps" />
+          <component
+            :is="presetNavBarComponent"
+            v-else
+            v-bind="navBarDeclarativePreviewProps"
+            :translate="lockedScenario === 'udun' ? udunNavBarTranslate : undefined"
+          />
         </div>
       </template>
 

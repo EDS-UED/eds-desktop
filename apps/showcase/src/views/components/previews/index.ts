@@ -48,6 +48,7 @@ import DialogSymbolPreview from './DialogSymbolPreview.vue';
 import DialogComposePreview from './DialogComposePreview.vue';
 import BatchBarPreview from './BatchBarPreview.vue';
 import DataListPreview from './DataListPreview.vue';
+import DataGridPreview from './DataGridPreview.vue';
 import FilterPreview from './FilterPreview.vue';
 import DetailPreview from './DetailPreview.vue';
 import ContainerPreview from './ContainerPreview.vue';
@@ -133,10 +134,12 @@ export const compactComponentPreviewSlugs = new Set<string>([
 export const scrollComponentPreviewSlugs = new Set<string>([
   'nav-bar',
   'nav-bar-scene-cregis',
+  'nav-bar-scene-udun',
   'module-menu',
   'module-menu-scene-cregis',
   'module-menu-scene-udun',
   'data-list',
+  'data-grid',
   'container',
   'layout',
   'skid',
@@ -253,6 +256,7 @@ export const componentPreviews: ComponentPreviewEntry[] = [
   { slug: 'tool-bar', title: 'ToolBar', component: ToolBarPreview, usesComponentDocHeader: true },
   { slug: 'paginer', title: 'Paginer', component: PaginerPreview, usesComponentDocHeader: true },
   { slug: 'data-list', title: 'DataList', component: DataListPreview, usesComponentDocHeader: true },
+  { slug: 'data-grid', title: 'DataGrid', component: DataGridPreview, usesComponentDocHeader: true },
   { slug: 'filter', title: 'Filter', component: FilterPreview, usesComponentDocHeader: true },
   { slug: 'detail', title: 'Detail', component: DetailPreview, usesComponentDocHeader: true },
   { slug: 'batch-bar', title: 'BatchBar', component: BatchBarPreview, usesComponentDocHeader: true },

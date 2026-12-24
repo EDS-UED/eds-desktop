@@ -1,5 +1,5 @@
 import type { DocCustomizeControl } from '@/views/shared/componentDoc/types';
-import { showcaseText } from '@/data/showcasePropLabels';
+import { showcaseText, tokenLabel } from '@/data/showcasePropLabels';
 import {
   buildVueDefaultSlotSnippet,
   buildVueSelfClosingSnippet,
@@ -177,6 +177,7 @@ export function buildButtonUsageSnippet(state: Record<string, unknown>): string 
 export const iconButtonCustomizeDefaults = {
   shape: 'rectangular',
   outlineStyle: 'none' as 'none' | 'bordered',
+  tone: 'standard' as 'standard' | 'brand',
   event: 'full' as 'full' | 'default' | 'hover' | 'active' | 'focus',
   motion: 'ease' as 'ease' | 'hover-enter-only' | 'asym' | 'none',
   size: 'lg',
@@ -184,6 +185,11 @@ export const iconButtonCustomizeDefaults = {
   symbol: showcaseDefaultIconName,
   disabled: false,
 } as const;
+
+const iconButtonToneOptions = [
+  { value: 'standard', label: tokenLabel('Standard', '标准', 'standard') },
+  { value: 'brand', label: tokenLabel('Brand', '品牌', 'brand') },
+];
 
 export const iconButtonCustomizeControls: DocCustomizeControl[] = [
   {
@@ -198,6 +204,12 @@ export const iconButtonCustomizeControls: DocCustomizeControl[] = [
     label: showcaseButtonCustomizeFieldLabels.outlineStyle,
     options: iconOutlineStyleRows.map((row) => ({ value: row.key, label: row.label })),
     visibleWhen: (state) => String(state.shape ?? iconButtonCustomizeDefaults.shape) === 'rectangular',
+  },
+  {
+    kind: 'select',
+    key: 'tone',
+    label: showcaseButtonCustomizeFieldLabels.tone,
+    options: iconButtonToneOptions,
   },
   {
     kind: 'select',

@@ -3,6 +3,7 @@ export * from './module-menu';
 export * from './tool-bar';
 export * from './paginer';
 export * from './data-list';
+export * from './data-grid';
 export * from './data-table-view';
 export * from './data-table-edit';
 export * from './detail';

@@ -285,7 +285,9 @@ export const router = createRouter({
                   'form-submission': 'feedback-form-submission',
                   streamer: 'feedback-streamer',
                   pagination: 'paginer',
-                  'data-grid': 'data-table-view',
+                  'data-table-view': 'data-grid',
+                  'data-table-edit': 'data-grid',
+                  'data-grid-view': 'data-grid',
                 };
 
                 if (slug in familyLegacySlugs) {

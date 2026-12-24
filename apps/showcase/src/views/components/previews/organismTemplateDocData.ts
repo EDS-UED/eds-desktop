@@ -169,15 +169,28 @@ function navBarAppEntryReddotDefaults(show = false): Record<string, boolean> {
   return entries;
 }
 
-export type NavBarScenario = 'nav-bar' | 'cregis';
+export type NavBarScenario = 'nav-bar' | 'cregis' | 'udun';
 
-export const navBarWidthOptions = propLabelSelectOptions(['74', '210'] as const, {
-  '74': '74px（默认）',
-  '210': '210px',
+export type NavBarStyleCustomize = 'concise' | 'professional';
+
+export const navBarStyleOptions = propLabelSelectOptions(['concise', 'professional'] as const, {
+  concise: showcaseText('Concise', '简洁'),
+  professional: showcaseText('Professional', '专业'),
 });
 
+/** 210px 行内布局（与企业区宽版 meta 配套）；与「简洁 / 专业」风格无关。 */
 export function isNavBarWideCustomize(state: Record<string, unknown>): boolean {
+  if (state.wide === true) return true;
   return String(state.navBarWidth ?? '74') === '210';
+}
+
+/** 简洁：仅图标；专业：窄栏图标下展示模块文案。 */
+export function isNavBarShowModuleLabelsCustomize(state: Record<string, unknown>): boolean {
+  const style = state.navBarStyle;
+  if (style === 'professional') return true;
+  if (style === 'concise') return false;
+  if (typeof state.showModuleLabels === 'boolean') return state.showModuleLabels;
+  return true;
 }
 
 export const cregisNavBarPropRows: OrganismPropRow[] = [
@@ -228,7 +241,7 @@ export const cregisNavBarPropRows: OrganismPropRow[] = [
 export const navBarCustomizeDefaults = {
   scenario: 'nav-bar' as NavBarScenario,
   showDivider: true,
-  navBarWidth: '74',
+  navBarStyle: 'concise' as NavBarStyleCustomize,
   moduleCount: '4',
   appEntryCount: '2',
   ...navBarModuleLabelDefaults(),
@@ -246,9 +259,9 @@ export const navBarCustomizeDefaults = {
 export const navBarCustomizeControls: DocCustomizeControl[] = [
   {
     kind: 'select',
-    key: 'navBarWidth',
-    label: showcaseText('Width', '宽度'),
-    options: navBarWidthOptions,
+    key: 'navBarStyle',
+    label: showcaseText('Style', '风格'),
+    options: navBarStyleOptions,
   },
   {
     kind: 'select',
@@ -386,6 +399,12 @@ export const navBarPropRows: OrganismPropRow[] = [
     type: 'boolean',
     defaultValue: 'false',
     description: showcaseText('false → 74px (scale-18 + scale-05); true → 210px (scale-50 + scale-2-5). Showcase Document Preview defaults to false.', 'false → 74px（scale-18 + scale-05）；true → 210px（scale-50 + scale-2-5）。Showcase 文档预览默认 false。'),
+  },
+  {
+    name: 'showModuleLabels',
+    type: 'boolean',
+    defaultValue: 'true',
+    description: showcaseText('When wide is false, show module copy under icons (professional); hide for concise icon-only.', 'wide 为 false 时，是否在图标下展示模块文案（专业）；简洁模式为 false 仅图标。'),
   },
   { name: 'split', type: 'boolean', defaultValue: 'false', description: showcaseText('Page Divider between Corporation and Module area. Figma Split.', 'Corporation 与 Module 区之间 Page Divider。Figma Split。') },
   { name: 'showSystemButtons', type: 'boolean', defaultValue: 'true', description: showcaseText('Top bar system buttons (traffic lights).', '顶栏系统按钮（交通灯）。') },
@@ -537,12 +556,13 @@ function isCregisWaasModuleState(state: Record<string, unknown>): boolean {
 
 export function buildModuleMenuBusinessTitleCustomizeControls(
   scenario: ModuleMenuBusinessScenario,
+  locale?: import('@/data/i18n/types').ShowcaseLocale,
 ): DocCustomizeControl[] {
   const moduleControl: DocCustomizeControl = {
     kind: 'select',
     key: 'moduleBusinessTitle',
     label: showcaseText('Module', '模块'),
-    options: buildModuleMenuBusinessTitleOptions(scenario),
+    options: buildModuleMenuBusinessTitleOptions(scenario, locale),
     row: 0,
   };
 

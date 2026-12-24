@@ -14,6 +14,7 @@ import {
   type NavBarDeclarativeProps,
 } from './navBarDeclarative';
 import { navBarDefaultBottomUtilities } from './navBarBottomUtilities';
+import { NAV_BAR_SHOW_MODULE_LABELS_KEY } from './navBarShowModuleLabels';
 import { NAV_BAR_WIDE_KEY } from './navBarWide';
 import styles from './NavBar.module.css';
 
@@ -28,6 +29,8 @@ const props = withDefaults(
     showDivider?: boolean;
     /** false → 74px（scale-18 + scale-05）；true → 210px（scale-50 + scale-2-5）。右侧分割线另计 1px。 */
     wide?: boolean;
+    /** 窄栏时在图标下展示模块文案（简洁 false / 专业 true）。未传默认 true。 */
+    showModuleLabels?: boolean;
     moduleCount?: number;
     appEntryCount?: number;
     corporationLabel?: string;
@@ -40,6 +43,7 @@ const props = withDefaults(
     showSystemButtons: true,
     showDivider: true,
     wide: false,
+    showModuleLabels: true,
   },
 );
 
@@ -49,6 +53,11 @@ const slots = useSlots();
 provide(
   NAV_BAR_WIDE_KEY,
   computed(() => props.wide),
+);
+
+provide(
+  NAV_BAR_SHOW_MODULE_LABELS_KEY,
+  computed(() => props.showModuleLabels),
 );
 
 const declarativeProps = computed((): NavBarDeclarativeProps => {
@@ -94,6 +103,11 @@ function resolveIcon(name: string): string {
   if (getProcessedIcon(trimmed)) return trimmed;
   if (/^eds-(application|business)-\d+$/.test(trimmed)) return trimmed;
   return 'eds-add';
+}
+
+/** 彩色应用标入口保留原色；token 线稿入口与主模块一致换色。 */
+function isColoredNavBarAppEntry(icon: string): boolean {
+  return /^eds-(application|business)-\d+$/.test(icon.trim());
 }
 
 const moduleRegionRef = ref<HTMLElement | null>(null);
@@ -220,10 +234,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="eds-nav-bar-shell" :class="styles.shell">
+  <div class="eds-nav-bar-shell" :class="[styles.shell, attrs.class]">
     <nav
       class="eds-nav-bar"
-      :class="[styles.root, split && styles.split, wide && styles.rootWide]"
+      :class="[
+        styles.root,
+        split && styles.split,
+        wide && styles.rootWide,
+        !wide && !showModuleLabels && styles.rootConcise,
+      ]"
       aria-label="Application navigation"
     >
       <NavBarModuleFocusProvider>
@@ -283,10 +302,16 @@ onBeforeUnmount(() => {
                   <NavBarModuleItem
                     v-for="(item, index) in declarativeAppEntries"
                     :key="`declarative-app-entry-${index}`"
-                    app-entry
+                    :app-entry="isColoredNavBarAppEntry(item.icon)"
                     :label="item.label"
                   >
                     <EgIcon :name="resolveIcon(item.icon)" size="md" fit />
+                    <template
+                      v-if="!isColoredNavBarAppEntry(item.icon) && item.focusIcon"
+                      #focusIcon
+                    >
+                      <EgIcon :name="resolveIcon(item.focusIcon)" size="md" fit />
+                    </template>
                   </NavBarModuleItem>
                 </div>
               </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useId, useSlots } from 'vue';
 import styles from './NavBar.module.css';
+import NavBarHoverLabelTooltip from './NavBarHoverLabelTooltip.vue';
 import { useNavBarModuleFocus } from './navBarModuleFocus';
 
 withDefaults(
@@ -34,31 +35,33 @@ function onBottomIconClick(event: MouseEvent) {
 </script>
 
 <template>
-  <button
-    type="button"
-    class="eds-nav-bar-bottom-icon"
-    :class="[
-      styles.bottomIconHost,
-      iconMotionClass,
-      isFocused && styles.bottomIconHostFocused,
-    ]"
-    :aria-label="label"
-    :aria-pressed="isFocused"
-    @click="onBottomIconClick"
-  >
-    <span
+  <NavBarHoverLabelTooltip :label="label" force-when-narrow>
+    <button
+      type="button"
+      class="eds-nav-bar-bottom-icon"
       :class="[
-        styles.bottomIconGlyph,
+        styles.bottomIconHost,
         iconMotionClass,
-        slots.focusIcon && styles.bottomIconGlyphWithFocus,
+        isFocused && styles.bottomIconHostFocused,
       ]"
+      :aria-label="label"
+      :aria-pressed="isFocused"
+      @click="onBottomIconClick"
     >
-      <span :class="styles.bottomIconDefault">
-        <slot />
+      <span
+        :class="[
+          styles.bottomIconGlyph,
+          iconMotionClass,
+          slots.focusIcon && styles.bottomIconGlyphWithFocus,
+        ]"
+      >
+        <span :class="styles.bottomIconDefault">
+          <slot />
+        </span>
+        <span v-if="slots.focusIcon" :class="styles.bottomIconFocus">
+          <slot name="focusIcon" />
+        </span>
       </span>
-      <span v-if="slots.focusIcon" :class="styles.bottomIconFocus">
-        <slot name="focusIcon" />
-      </span>
-    </span>
-  </button>
+    </button>
+  </NavBarHoverLabelTooltip>
 </template>

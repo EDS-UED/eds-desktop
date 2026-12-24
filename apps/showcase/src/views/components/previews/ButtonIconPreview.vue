@@ -26,6 +26,7 @@ const eventHostClass = computed(() => iconButtonEventHostClass(iconButtonCustomi
 const iconButtonProps = computed(() => ({
   shape: iconButtonCustomize.shape as 'rectangular' | 'square' | 'round',
   outlineStyle: iconButtonCustomize.outlineStyle as 'none' | 'bordered',
+  tone: iconButtonCustomize.tone as 'standard' | 'brand',
   size: iconButtonCustomize.size as 'lg' | 'md' | 'sm' | 'xs',
   label: String(iconButtonCustomize.label),
   disabled: Boolean(iconButtonCustomize.disabled),

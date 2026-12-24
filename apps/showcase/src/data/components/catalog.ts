@@ -5,7 +5,6 @@ import {
   catalogFamilyBodyAndScenes,
   catalogFamilyBodyWithBusinessPresets,
   catalogFamilyBodyWithSelectiveBusinessPresets,
-  catalogScene,
   catalogScenesSection,
   catalogSubgroup,
 } from '../catalogHelpers';
@@ -338,7 +337,7 @@ export const componentCatalog: CatalogSection[] = [
               'nav-bar',
               'NavBar',
               'nav-bar',
-              ['cregis'],
+              ['cregis', 'udun'],
             ),
           },
           {
@@ -368,23 +367,18 @@ export const componentCatalog: CatalogSection[] = [
             children: catalogBodyWithScenesSection('batch-bar', 'BatchBar', 'batch-bar-scenes'),
           },
           {
-            name: 'DataGrid',
-            slug: 'data-grid',
-            description: 'Read-only and editable data tables.',
-            status: 'placeholder',
-            children: [
-              catalogBody('data-grid', 'DataGrid', 'data-table-view'),
-              catalogScenesSection('data-grid-scenes'),
-              catalogScene('data-grid-view', 'View', 'data-grid-scenes', 'data-table-view'),
-              catalogScene('data-table-edit', 'Edit', 'data-grid-scenes', 'data-table-edit'),
-            ],
-          },
-          {
             name: 'DataList',
             slug: 'data-list',
             description: 'Scrollable list layout for structured records.',
             status: 'implemented',
             children: catalogBodyWithScenesSection('data-list', 'DataList', 'data-list-scenes'),
+          },
+          {
+            name: 'DataGrid',
+            slug: 'data-grid',
+            description: 'Scrollable data table with toolbar, frozen columns, and pagination.',
+            status: 'implemented',
+            children: catalogBodyWithScenesSection('data-grid', 'DataGrid', 'data-grid-scenes'),
           },
           {
             name: 'Pagination',

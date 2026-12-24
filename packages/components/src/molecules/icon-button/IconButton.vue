@@ -8,6 +8,7 @@ export type IconButtonShape = 'rectangular' | 'square' | 'round';
 export type IconButtonOutlineStyle = 'none' | 'bordered';
 export type IconButtonSize = 'lg' | 'md' | 'sm' | 'xs';
 export type IconButtonMotion = 'ease' | 'asym' | 'hover-enter-only' | 'none';
+export type IconButtonTone = 'standard' | 'brand' | 'decor';
 
 const props = withDefaults(
   defineProps<{
@@ -15,6 +16,8 @@ const props = withDefaults(
     /** 仅 rectangular：stroke-xs solid stroke-divider-page；hover / focus / active 时隐藏描边。 */
     outlineStyle?: IconButtonOutlineStyle;
     size?: IconButtonSize;
+    /** 图标色：standard 现有描边色；brand 用 stroke-color-brand。decor 与 standard 同色。 */
+    tone?: IconButtonTone;
     label: string;
     disabled?: boolean;
     type?: 'button' | 'submit' | 'reset';
@@ -30,6 +33,7 @@ const props = withDefaults(
     shape: 'rectangular',
     outlineStyle: 'none',
     size: 'lg',
+    tone: 'standard',
     disabled: false,
     type: 'button',
     as: 'button',
@@ -63,6 +67,7 @@ const motionClass = computed(() => {
         props.outlineStyle === 'bordered' &&
         styles.outlineBordered,
       styles[props.size],
+      props.tone === 'brand' && styles.toneBrand,
       as === 'span' && styles.decor,
       disabled && styles.isDisabled,
     ]"
@@ -71,6 +76,7 @@ const motionClass = computed(() => {
     :aria-label="as === 'button' ? label : undefined"
     :aria-disabled="as === 'span' && disabled ? true : undefined"
     :aria-hidden="as === 'span' ? true : undefined"
+    :data-tone="props.tone"
   >
     <span :class="[styles.symbol, motionClass]">
       <slot name="symbol">

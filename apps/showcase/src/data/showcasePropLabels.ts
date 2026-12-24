@@ -418,6 +418,7 @@ export const showcaseModuleMenuTitleKindLabels = {
 export const showcaseNavBarScenarioLabels = {
   'nav-bar': tokenLabel('Component', '组件', 'nav-bar'),
   cregis: tokenLabel('Business', '业务', 'cregis'),
+  udun: 'UDun',
 } as const;
 
 export const showcaseModuleMenuScenarioLabels = {

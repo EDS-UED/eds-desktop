@@ -1,6 +1,9 @@
+import type { ShowcaseLocale } from '@/data/i18n/types';
 import { resolveShowcaseDisplayText } from '@/data/i18n/showcaseDisplayText';
 import { getShowcaseI18nRegistry } from '@/data/i18n/showcaseI18nRegistry';
 import { showcaseText } from '@/data/showcasePropLabels';
+import { createCregisModuleMenuShowcaseTranslate } from './cregisModuleMenuShowcaseTranslate';
+import { createUdunModuleMenuShowcaseTranslate } from './udunModuleMenuShowcaseTranslate';
 
 const defaultMenuSuffixZh = showcaseText('(default menu)', '（默认菜单）');
 
@@ -24,8 +27,10 @@ export const udunModuleMenuBusinessTitles = [
   'Approval',
   'Developer',
   'Bill',
+  'Risk Control',
   'Manage',
   'Auto-Signing',
+  'Account Settings',
 ] as const;
 
 export type CregisModuleMenuBusinessTitle = (typeof cregisModuleMenuBusinessTitles)[number];
@@ -49,15 +54,23 @@ export const cregisModuleMenuBusinessTitlesWithMenuPreset: readonly CregisModule
   ];
 
 /** UDun：已在 `udunModuleMenuByTitle` 单独维护菜单组数据的模块。 */
-export const udunModuleMenuBusinessTitlesWithMenuPreset: readonly UdunModuleMenuBusinessTitle[] = [];
+export const udunModuleMenuBusinessTitlesWithMenuPreset: readonly UdunModuleMenuBusinessTitle[] = [
+  'Wallet',
+  'Approval',
+  'Developer',
+  'Manage',
+  'Auto-Signing',
+  'Risk Control',
+  'Account Settings',
+];
 
 /** Cregis：标题走 EgFlotation Combo（模块菜单下拉标题）。 */
 export const cregisModuleMenuBusinessTitlesWithFlotationTitle: readonly CregisModuleMenuBusinessTitle[] =
   ['Wallet', 'WaaS', 'Payment Engine'];
 
-/** UDun：标题走 EgFlotation Combo（暂无；按需扩展）。 */
+/** UDun：标题走 EgFlotation Combo（Wallet 钱包切换，与 Cregis Wallet 同型）。 */
 export const udunModuleMenuBusinessTitlesWithFlotationTitle: readonly UdunModuleMenuBusinessTitle[] =
-  [];
+  ['Wallet'];
 
 export function moduleMenuBusinessTitlesForScenario(
   scenario: ModuleMenuBusinessScenario,
@@ -94,16 +107,21 @@ export function moduleMenuBusinessTitleUsesFlotationTitle(
   return (cregisModuleMenuBusinessTitlesWithFlotationTitle as readonly string[]).includes(title);
 }
 
-export function buildModuleMenuBusinessTitleOptions(scenario: ModuleMenuBusinessScenario) {
-  const suffix = resolveShowcaseDisplayText(
-    defaultMenuSuffixZh,
-    getShowcaseI18nRegistry().locale,
-  );
+export function buildModuleMenuBusinessTitleOptions(
+  scenario: ModuleMenuBusinessScenario,
+  locale: ShowcaseLocale = getShowcaseI18nRegistry().locale,
+) {
+  const suffix = resolveShowcaseDisplayText(defaultMenuSuffixZh, locale);
+  const translate =
+    scenario === 'udun'
+      ? createUdunModuleMenuShowcaseTranslate(locale)
+      : createCregisModuleMenuShowcaseTranslate(locale);
+
   return moduleMenuBusinessTitlesForScenario(scenario).map((title) => ({
     value: title,
     label: moduleMenuBusinessTitleHasMenuPreset(scenario, title)
-      ? title
-      : `${title}${suffix}`,
+      ? translate(title)
+      : `${translate(title)}${suffix}`,
   }));
 }
 

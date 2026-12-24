@@ -6,6 +6,12 @@
   color: var(--stroke-base-primary);
 }
 
+.eventHover :global(.eds-icon-button[data-tone='brand'] .symbol),
+.eventActive :global(.eds-icon-button[data-tone='brand'] .symbol),
+.eventFocus :global(.eds-icon-button[data-tone='brand'] .symbol) {
+  color: var(--stroke-color-brand);
+}
+
 .eventActive :global(.eds-icon-button) {
   background-color: var(--event-hover);
 }

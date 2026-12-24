@@ -9,7 +9,11 @@ import {
   EgNavBarModuleItem,
   navBarDefaultBottomUtilities,
 } from '@eds/desktop-components';
-import { navBarCustomizeDefaults } from './organismTemplateDocData';
+import {
+  isNavBarShowModuleLabelsCustomize,
+  isNavBarWideCustomize,
+  navBarCustomizeDefaults,
+} from './organismTemplateDocData';
 import { useNavBarPreviewNest } from './useNavBarPreviewNest';
 
 const props = withDefaults(
@@ -34,7 +38,11 @@ const {
 </script>
 
 <template>
-  <EgNavBar :show-divider="showDivider" :wide="String(customize.navBarWidth) === '210'">
+  <EgNavBar
+    :show-divider="showDivider"
+    :wide="isNavBarWideCustomize(customize)"
+    :show-module-labels="isNavBarShowModuleLabelsCustomize(customize)"
+  >
     <template #corporation>
       <EgNavBarCorporation
         :title="String(customize.corporationTitle ?? '')"
