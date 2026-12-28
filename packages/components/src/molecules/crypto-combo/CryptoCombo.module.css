@@ -401,6 +401,12 @@
   min-width: 0;
 }
 
+.menuRowInline {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
 .menuRowMain {
   display: inline-flex;
   flex-wrap: nowrap;

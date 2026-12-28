@@ -66,6 +66,8 @@ const props = withDefaults(
     menuAlias?: string;
     /** CryptoAddress / ListFieldAddress Menu：meta 行副文本（Wallet Name 等）。 */
     menuSecondaryText?: string;
+    /** 名称 + 副文本 + 复制同一行排列（gap var(--spacing-1)）。 */
+    menuCopyInline?: boolean;
     /** CryptoAddress Menu：第二行展开全部 Tag（tooltip-mode）。 */
     menuTags?: CryptoAddressSideTags;
     /** 扩大 Flotation trigger 区域时，将 hover 虚线仅交给 slot 内元素（如地址文案）。 */
@@ -90,6 +92,7 @@ const props = withDefaults(
     semanticTruncated: false,
     menuAlias: undefined,
     menuSecondaryText: undefined,
+    menuCopyInline: false,
     menuTags: undefined,
     deferHoverTarget: false,
   },
@@ -111,6 +114,7 @@ const hasMenuSecondaryText = computed(() => Boolean(props.menuSecondaryText?.tri
 const showMenuFlotation = computed(() => {
   /** 别名已在行内 Tag 展示时，勿因 menu-alias 恒开 Flotation。 */
   if (hasMenuMetaRow.value) return true;
+  if (props.menuCopyInline && props.showTooltipCopy) return true;
   if (!props.showTooltipCopy) return false;
   return overflowing.value || props.semanticTruncated;
 });
@@ -215,7 +219,7 @@ const hasMenuMetaRow = computed(
 
 /** 单行复制 Menu 无需列表滚动壳；含 alias / meta / tags 时与 Side Menu 对齐。 */
 const menuNeedsListScroll = computed(
-  () => hasMenuAlias.value || hasMenuMetaRow.value,
+  () => !props.menuCopyInline && (hasMenuAlias.value || hasMenuMetaRow.value),
 );
 
 const resolvedBoundarySelector = computed(() => props.boundarySelector || undefined);
@@ -327,6 +331,7 @@ watch(
       props.semanticTruncated,
       props.menuAlias,
       props.menuSecondaryText,
+      props.menuCopyInline,
       props.menuTags,
       props.trigger,
     ] as const,
@@ -446,7 +451,37 @@ async function onTooltipCopy(event: Event) {
             :show-tag="false"
             @click="showTooltipCopy ? onTooltipCopy($event) : undefined"
           >
-            <span :class="cryptoComboStyles.menuRowContent">
+            <span
+              v-if="menuCopyInline"
+              :class="[cryptoComboStyles.menuRowContent, cryptoComboStyles.menuRowInline]"
+            >
+              <span :class="menuTextClasses">{{ resolvedTooltipText }}</span>
+              <span
+                v-if="hasMenuSecondaryText"
+                :class="cryptoComboStyles.menuRowSecondary"
+              >
+                {{ menuSecondaryText }}
+              </span>
+              <span
+                v-if="showTooltipCopy"
+                :class="[
+                  cryptoComboStyles.menuCopyButton,
+                  tooltipCopied && cryptoComboStyles.menuCopyButtonCopied,
+                ]"
+                @click.stop
+              >
+                <CopyActionIconButton
+                  :label="copyLabel"
+                  :icon="tooltipCopied ? 'eds-enable-fill' : 'eds-copy'"
+                  :boundary-selector="resolvedBoundarySelector"
+                  @click="onTooltipCopy"
+                />
+              </span>
+            </span>
+            <span
+              v-else
+              :class="cryptoComboStyles.menuRowContent"
+            >
               <span :class="cryptoComboStyles.menuRowMain">
                 <EgTag
                   v-if="menuAlias"

@@ -253,9 +253,13 @@ const initiatorCopyText = computed(() => {
   return value.email || value.name || '';
 });
 
-const initiatorTooltip = computed(() =>
-  [initiatorPrimary.value, initiatorSecondary.value].filter(Boolean).join(' '),
-);
+/** 悬浮：名称 (掩码邮箱)，与 consumer 发起列 tooltip 一致。 */
+const initiatorHoverText = computed(() => {
+  const primary = initiatorPrimary.value;
+  const secondary = initiatorSecondary.value;
+  if (primary && secondary) return `${primary} (${secondary})`;
+  return primary || secondary;
+});
 
 const customLayout = computed((): DataGridCustomLayout => props.column.custom ?? {});
 
@@ -383,30 +387,31 @@ const customCopyText = computed(() => customText.value);
     boundary-selector=".eds-data-grid"
   />
 
-  <DataGridCopyText
-    v-else-if="cellType === 'initiator' && initiatorCopyText"
-    :text="initiatorCopyText"
-    :copy-label="`Copy ${initiatorCopyText}`"
+  <span
+    v-else-if="cellType === 'initiator' && initiatorPrimary"
+    :class="styles.initiatorCell"
   >
-    <template #text>
-      <EgTooltipOverflow
-        :tooltip-text="initiatorTooltip"
-        boundary-selector=".eds-data-grid"
-        host-flex
-      >
-        <span :class="styles.initiatorBody">
-          <EgIcon
-            v-if="initiatorValue?.api"
-            name="eds-api-box"
-            size="sm"
-            :class="styles.initiatorApiIcon"
-          />
-          <span v-if="initiatorPrimary" :class="styles.initiatorName">{{ initiatorPrimary }}</span>
-          <span v-if="initiatorSecondary" :class="styles.initiatorSecondary">{{ initiatorSecondary }}</span>
-        </span>
-      </EgTooltipOverflow>
-    </template>
-  </DataGridCopyText>
+    <EgTooltipOverflow
+      :tooltip-text="initiatorHoverText"
+      menu-copy-inline
+      show-tooltip-copy
+      :copy-value="initiatorCopyText"
+      :copy-label="`Copy ${initiatorCopyText}`"
+      semantic-truncated
+      boundary-selector=".eds-data-grid"
+      host-flex
+    >
+      <span :class="styles.initiatorBody">
+        <EgIcon
+          v-if="initiatorValue?.api"
+          name="eds-api-box"
+          size="sm"
+          :class="styles.initiatorApiIcon"
+        />
+        <span :class="styles.initiatorName">{{ initiatorPrimary }}</span>
+      </span>
+    </EgTooltipOverflow>
+  </span>
 
   <DataGridCopyText
     v-else-if="cellType === 'callback' && textValue"

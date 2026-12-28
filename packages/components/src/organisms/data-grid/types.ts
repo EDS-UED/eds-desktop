@@ -99,7 +99,7 @@ export type DataGridStatusValue = {
 export type DataGridInitiatorValue = {
   /** 发起人姓名；API 发起时用项目名称。 */
   name?: string;
-  /** 发起人邮箱；展示为 60% 字色。 */
+  /** 发起人邮箱；单元格内不展示，溢出 tooltip 与复制可用。 */
   email?: string;
   /** API 发起：品牌色 API 图标 + 项目名称 + 项目编号。 */
   api?: boolean;

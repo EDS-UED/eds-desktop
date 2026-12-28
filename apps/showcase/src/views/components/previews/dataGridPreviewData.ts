@@ -83,7 +83,7 @@ export const DATA_GRID_COLUMN_TYPE_META: Record<
   receiver: { label: DATA_GRID_COLUMN_TYPE_EN_LABELS.receiver, width: 430 },
   hash: { label: DATA_GRID_COLUMN_TYPE_EN_LABELS.hash, width: 430 },
   serial: { label: DATA_GRID_COLUMN_TYPE_EN_LABELS.serial, width: 192 },
-  initiator: { label: DATA_GRID_COLUMN_TYPE_EN_LABELS.initiator, width: 248 },
+  initiator: { label: DATA_GRID_COLUMN_TYPE_EN_LABELS.initiator, width: 136 },
   fee: { label: DATA_GRID_COLUMN_TYPE_EN_LABELS.fee, width: 124 },
   status: { label: DATA_GRID_COLUMN_TYPE_EN_LABELS.status, width: 116, align: 'center' },
   network: { label: DATA_GRID_COLUMN_TYPE_EN_LABELS.network, width: 200 },
