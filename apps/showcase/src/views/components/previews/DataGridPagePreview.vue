@@ -143,13 +143,17 @@ const filteredRows = computed(() =>
   filterDataGridRows(allRows.value, columns.value, filterConditions.value),
 );
 
+const pageSize = computed(() =>
+  Boolean(props.customize.largeData) ? Math.max(filteredRows.value.length, 1) : DATA_GRID_PAGE_SIZE,
+);
+
 const pageCount = computed(() =>
-  Math.max(1, Math.ceil(filteredRows.value.length / DATA_GRID_PAGE_SIZE)),
+  Math.max(1, Math.ceil(filteredRows.value.length / pageSize.value)),
 );
 
 const pagedRows = computed(() => {
-  const start = (currentPage.value - 1) * DATA_GRID_PAGE_SIZE;
-  return filteredRows.value.slice(start, start + DATA_GRID_PAGE_SIZE);
+  const start = (currentPage.value - 1) * pageSize.value;
+  return filteredRows.value.slice(start, start + pageSize.value);
 });
 
 const statisticsItems = computed(() => {
@@ -193,6 +197,13 @@ watch(
   () => Boolean(props.customize.empty),
   (empty) => {
     if (empty) currentPage.value = 1;
+  },
+);
+
+watch(
+  () => Boolean(props.customize.largeData),
+  () => {
+    currentPage.value = 1;
   },
 );
 
