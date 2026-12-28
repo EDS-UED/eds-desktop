@@ -44,19 +44,22 @@ async function onCopy(event: Event) {
 
 <template>
   <span :class="styles.copyText">
-    <DataGridMiddleEllipsis
-      v-if="middleEllipsis"
-      :text="text"
-    />
-    <span
-      v-else-if="displayText && displayText !== text"
-      :class="styles.copyTextPlain"
-    >{{ displayText }}</span>
-    <EgListFieldOverflowText
-      v-else
-      :text="text"
-      boundary-selector=".eds-data-grid"
-    />
+    <slot name="text">
+      <DataGridMiddleEllipsis
+        v-if="middleEllipsis"
+        :text="text"
+      />
+      <span
+        v-else-if="displayText && displayText !== text"
+        :class="styles.copyTextPlain"
+      >{{ displayText }}</span>
+      <EgListFieldOverflowText
+        v-else
+        :text="text"
+        boundary-selector=".eds-data-grid"
+      />
+    </slot>
+    <slot />
     <EgIconButton
       shape="square"
       size="xs"

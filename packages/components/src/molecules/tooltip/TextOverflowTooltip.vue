@@ -266,11 +266,13 @@ function measureOverflow() {
   }
 
   if (host) {
-    const boundary = props.boundarySelector?.trim()
-      ? (host.closest(props.boundarySelector) as HTMLElement | null)
-      : null;
-    const cell = boundary ?? host.closest('td') ?? host.closest('th');
-    if (isClippedInsideBoundary(host, cell)) {
+    const cell = host.closest('td') ?? host.closest('th');
+    const boundary =
+      cell ??
+      (props.boundarySelector?.trim()
+        ? (host.closest(props.boundarySelector) as HTMLElement | null)
+        : null);
+    if (isClippedInsideBoundary(host, boundary)) {
       overflowing.value = true;
       return;
     }

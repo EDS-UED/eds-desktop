@@ -966,7 +966,8 @@ export const moduleMenuPropRows: OrganismPropRow[] = [
     name: 'wide',
     type: 'boolean',
     defaultValue: 'false',
-    description: 'false → 240px（scale-50 + scale-10）；true → 280px（scale-50 + scale-20）。',
+    description:
+      'false → 默认 240px、最小 226px；true → 默认 280px、最小 256px（NavBar 展开）。业务 Layout 内随容器等比缩小，不低于最小宽。',
   },
   {
     name: 'titleMode',

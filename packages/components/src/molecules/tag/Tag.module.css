@@ -395,6 +395,20 @@
   width: 100%;
 }
 
+.truncate.lg:not(.custom),
+.truncate.md:not(.custom) {
+  display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.truncate.lg:not(.custom) .textTruncate,
+.truncate.md:not(.custom) .textTruncate {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .smTextTruncate {
   display: block;
   min-width: 0;

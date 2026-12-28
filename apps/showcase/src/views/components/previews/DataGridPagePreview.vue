@@ -20,6 +20,7 @@ import {
   DATA_GRID_PAGE_SIZE,
   buildDataGridColumns,
   buildDataGridDemoRows,
+  buildDataGridStatisticsItems,
   dataGridAddLabel,
   dataGridEmptyText,
   dataGridFilterFields,
@@ -33,7 +34,10 @@ import {
   dataGridSortDescLabel,
   dataGridToolbarTitle,
   dataGridPreviewDisplayKey,
+  dataGridTotalAmountLabel,
+  dataGridTotalFeeLabel,
   dataGridUnpinLabel,
+  filterDataGridRows,
   parseDataGridRowCount,
 } from './dataGridPreviewData';
 
@@ -96,7 +100,10 @@ const columns = computed(() => {
   void locale.value;
   return buildDataGridColumns(props.customize).map((column) => ({
     ...column,
-    label: column.label === '#' ? column.label : previewText(column.label),
+    label: column.label === '#' || !column.label ? column.label : previewText(column.label),
+    secondaryLabel: column.secondaryLabel
+      ? previewText(column.secondaryLabel)
+      : column.secondaryLabel,
   }));
 });
 
@@ -108,8 +115,13 @@ const filterFields = computed(() => {
   }));
 });
 
+const actionMode = computed(() => String(props.customize.actionMode ?? 'dual'));
+const useActionSlot = computed(() => actionMode.value === 'slot');
+const actionSlotText = computed(() => previewText('插槽内容'));
+
 const moreActions = computed(() => {
   void locale.value;
+  if (actionMode.value !== 'dual') return [];
   const actions = dataGridMoreActions.map((action) => ({
     ...action,
     label: previewText(action.label),
@@ -120,22 +132,33 @@ const moreActions = computed(() => {
 
 const allRows = computed(() => {
   if (Boolean(props.customize.empty) || Boolean(props.customize.initing)) return [];
-  return buildDataGridDemoRows(parseDataGridRowCount(props.customize), columns.value);
+  return buildDataGridDemoRows(
+    parseDataGridRowCount(props.customize),
+    columns.value,
+    props.customize,
+  );
 });
 
+const filteredRows = computed(() =>
+  filterDataGridRows(allRows.value, columns.value, filterConditions.value),
+);
+
 const pageCount = computed(() =>
-  Math.max(1, Math.ceil(allRows.value.length / DATA_GRID_PAGE_SIZE)),
+  Math.max(1, Math.ceil(filteredRows.value.length / DATA_GRID_PAGE_SIZE)),
 );
 
 const pagedRows = computed(() => {
   const start = (currentPage.value - 1) * DATA_GRID_PAGE_SIZE;
-  return allRows.value.slice(start, start + DATA_GRID_PAGE_SIZE);
+  return filteredRows.value.slice(start, start + DATA_GRID_PAGE_SIZE);
 });
 
-const statisticsItems = computed(() => [
-  { text: 'Item', number: '0' },
-  { text: 'Item', number: '0' },
-]);
+const statisticsItems = computed(() => {
+  void locale.value;
+  return buildDataGridStatisticsItems(filteredRows.value, columns.value, {
+    amount: previewText(dataGridTotalAmountLabel),
+    fee: previewText(dataGridTotalFeeLabel),
+  });
+});
 
 const prevDisabled = computed(() => currentPage.value <= 1);
 const nextDisabled = computed(() => currentPage.value >= pageCount.value);
@@ -175,6 +198,10 @@ watch(
 
 watch(pageCount, (pages) => {
   if (currentPage.value > pages) currentPage.value = pages;
+});
+
+watch(filterConditions, () => {
+  currentPage.value = 1;
 });
 
 onBeforeUnmount(() => {
@@ -244,7 +271,8 @@ onBeforeUnmount(() => {
         :loading="Boolean(customize.loading)"
         :initing="Boolean(customize.initing)"
         :initing-text="initingText"
-        :select-mode="selectMode"
+        v-model:select-mode="selectMode"
+        :batch-actions="[{ key: 'archive', label: 'Archive' }]"
         :show-action-column="Boolean(customize.showActionColumn)"
         :freeze-index-column="Boolean(customize.freezeIndexColumn)"
         :freeze-action-column="Boolean(customize.freezeActionColumn)"
@@ -255,12 +283,16 @@ onBeforeUnmount(() => {
         :unpin-label="unpinLabel"
         :sort-asc-label="sortAscLabel"
         :sort-desc-label="sortDescLabel"
-      />
+      >
+        <template v-if="useActionSlot" #cell-action>
+          <span>{{ actionSlotText }}</span>
+        </template>
+      </EgDataGrid>
     </div>
 
     <template #paginer>
       <EgPaginer
-        :data-volume-count="String(allRows.length)"
+        :data-volume-count="String(filteredRows.length)"
         :data-volume-total="paginerTotal"
         :data-volume-results="paginerResults"
         :show-statistics="showStatistics"

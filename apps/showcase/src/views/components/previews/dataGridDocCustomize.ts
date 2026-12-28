@@ -8,8 +8,13 @@ import {
   dataGridColumnTypeOptions,
   defaultDataGridColumnAlign,
   defaultDataGridColumnSortable,
+  dataGridStatusSourceOptions,
+  isDataGridAddressTagColumn,
+  isDataGridCustomColumn,
   isDataGridDefaultColumnLabel,
+  isDataGridInitiatorColumn,
   isDataGridKnownColumnWidth,
+  isDataGridStatusColumn,
   parseDataGridColumnType,
 } from './dataGridPreviewData';
 
@@ -25,9 +30,11 @@ export const dataGridCustomizeDefaults = {
   showStatistics: false,
   columnCount: String(DATA_GRID_DEFAULT_MIDDLE_TYPES.length),
   showActionColumn: true,
+  actionMode: 'dual',
   actionCount: 'more',
   freezeIndexColumn: true,
   freezeActionColumn: true,
+  largeData: false,
   columnSettingIndex: '1',
   ...Object.fromEntries(
     Array.from({ length: DATA_GRID_MAX_MIDDLE_COLUMNS }, (_, offset) => {
@@ -41,6 +48,20 @@ export const dataGridCustomizeDefaults = {
         [`columnFixed${index}`, 'none'],
         [`columnAlign${index}`, defaultDataGridColumnAlign(type)],
         [`columnSortable${index}`, defaultDataGridColumnSortable(type)],
+        [`columnLeftTag${index}`, true],
+        [`columnRightTag${index}`, false],
+        [`columnInitiatorApi${index}`, false],
+        [`columnStatusSource${index}`, 'follow'],
+        [`columnCustomHeaderText${index}`, false],
+        [`columnCustomSingleHeader${index}`, false],
+        [`columnCustomDualHeader${index}`, false],
+        [`columnCustomSecondaryLabel${index}`, 'b'],
+        [`columnCustomAvatar${index}`, false],
+        [`columnCustomIcon${index}`, false],
+        [`columnCustomTag${index}`, false],
+        [`columnCustomRightTag${index}`, false],
+        [`columnCustomCopy${index}`, false],
+        [`columnCustomSecondary${index}`, false],
       ];
     }).flat(),
   ),
@@ -90,16 +111,6 @@ export const dataGridCustomizeControls: DocCustomizeControl[] = [
     label: showcaseText('Action column', '操作栏'),
   },
   {
-    kind: 'select',
-    key: 'actionCount',
-    label: showcaseText('Action items', '操作项'),
-    options: [
-      { value: '2', label: '2' },
-      { value: 'more', label: showcaseText('More', '更多') },
-    ],
-    visibleWhen: (state) => Boolean(state.showActionColumn),
-  },
-  {
     kind: 'boolean',
     key: 'freezeIndexColumn',
     label: showcaseText('Freeze index', '固定序号列'),
@@ -110,6 +121,11 @@ export const dataGridCustomizeControls: DocCustomizeControl[] = [
     label: showcaseText('Freeze action', '固定操作栏'),
     visibleWhen: (state) => Boolean(state.showActionColumn),
   },
+  {
+    kind: 'boolean',
+    key: 'largeData',
+    label: showcaseText('Large data', '大量数据'),
+  },
 ];
 
 const columnSettingIndexOptions = Array.from(
@@ -119,6 +135,33 @@ const columnSettingIndexOptions = Array.from(
     return { value: String(index), label: String(index) };
   },
 );
+
+export const dataGridActionColumnControls: DocCustomizeControl[] = [
+  {
+    kind: 'select',
+    key: 'actionMode',
+    label: showcaseText('Type', '类型'),
+    options: [
+      { value: 'single', label: showcaseText('Single icon', '单个Icon') },
+      { value: 'dual', label: showcaseText('Dual icon', '双Icon') },
+      { value: 'slot', label: showcaseText('Slot', '插槽') },
+    ],
+    row: 0,
+    visibleWhen: (state) => Boolean(state.showActionColumn),
+  },
+  {
+    kind: 'select',
+    key: 'actionCount',
+    label: showcaseText('Action items', '操作项'),
+    options: [
+      { value: '2', label: '2' },
+      { value: 'more', label: showcaseText('More', '更多') },
+    ],
+    row: 0,
+    visibleWhen: (state) =>
+      Boolean(state.showActionColumn) && String(state.actionMode ?? 'dual') === 'dual',
+  },
+];
 
 export const dataGridColumnSettingControls: DocCustomizeControl[] = [
   {
@@ -144,11 +187,50 @@ export const dataGridColumnSettingControls: DocCustomizeControl[] = [
         visibleWhen,
       },
       {
+        kind: 'boolean' as const,
+        key: `columnCustomHeaderText${index}`,
+        label: showcaseText('Header text', '表头文案'),
+        row: 1,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridCustomColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'boolean' as const,
+        key: `columnCustomSingleHeader${index}`,
+        label: showcaseText('Single header', '单表头'),
+        row: 1,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridCustomColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'boolean' as const,
+        key: `columnCustomDualHeader${index}`,
+        label: showcaseText('Dual header', '双表头'),
+        row: 1,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridCustomColumn(state[`columnType${index}`]),
+      },
+      {
         kind: 'text' as const,
         key: `columnLabel${index}`,
         label: showcaseText('Header', '表头'),
         row: 1,
-        visibleWhen,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) &&
+          (!isDataGridCustomColumn(state[`columnType${index}`]) ||
+            Boolean(state[`columnCustomHeaderText${index}`])),
+      },
+      {
+        kind: 'text' as const,
+        key: `columnCustomSecondaryLabel${index}`,
+        label: showcaseText('Header 2', '表头 2'),
+        placeholder: 'b',
+        row: 1,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) &&
+          isDataGridCustomColumn(state[`columnType${index}`]) &&
+          Boolean(state[`columnCustomDualHeader${index}`]) &&
+          Boolean(state[`columnCustomHeaderText${index}`]),
       },
       {
         kind: 'text' as const,
@@ -181,6 +263,87 @@ export const dataGridColumnSettingControls: DocCustomizeControl[] = [
         row: 3,
         visibleWhen,
       },
+      {
+        kind: 'boolean' as const,
+        key: `columnLeftTag${index}`,
+        label: showcaseText('Left Tag', '左Tag'),
+        row: 3,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridAddressTagColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'boolean' as const,
+        key: `columnRightTag${index}`,
+        label: showcaseText('Right Tag', '右Tag'),
+        row: 3,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridAddressTagColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'boolean' as const,
+        key: `columnInitiatorApi${index}`,
+        label: showcaseText('API initiated', 'API 发起'),
+        row: 3,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridInitiatorColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'select' as const,
+        key: `columnStatusSource${index}`,
+        label: showcaseText('Tag source', 'Tag 来源'),
+        options: dataGridStatusSourceOptions,
+        row: 3,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridStatusColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'boolean' as const,
+        key: `columnCustomAvatar${index}`,
+        label: showcaseText('Leading avatar', '前面的头像'),
+        row: 3,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridCustomColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'boolean' as const,
+        key: `columnCustomIcon${index}`,
+        label: showcaseText('Icon', 'Icon'),
+        row: 3,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridCustomColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'boolean' as const,
+        key: `columnCustomTag${index}`,
+        label: showcaseText('Tag', 'Tag'),
+        row: 4,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridCustomColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'boolean' as const,
+        key: `columnCustomRightTag${index}`,
+        label: showcaseText('Trailing tag', '后面的 Tag'),
+        row: 4,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridCustomColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'boolean' as const,
+        key: `columnCustomCopy${index}`,
+        label: showcaseText('Copy', '复制'),
+        row: 4,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridCustomColumn(state[`columnType${index}`]),
+      },
+      {
+        kind: 'boolean' as const,
+        key: `columnCustomSecondary${index}`,
+        label: showcaseText('Secondary text', '副文本'),
+        row: 4,
+        visibleWhen: (state: Record<string, unknown>) =>
+          visibleWhen(state) && isDataGridCustomColumn(state[`columnType${index}`]),
+      },
     ];
   }).flat(),
 ];
@@ -189,7 +352,6 @@ export const dataGridPropRows: DocPropRow[] = [
   { name: 'columns', type: 'DataGridColumn[]', defaultValue: '[]', description: showcaseText('Column definitions.', '列定义。') },
   { name: 'rows', type: 'DataGridItem[]', defaultValue: '[]', description: showcaseText('Row data.', '行数据。') },
   { name: 'headerHeight', type: 'number', defaultValue: '32', description: showcaseText('Header height (px).', '表头高度（px）。') },
-  { name: 'rowHeight', type: 'number', defaultValue: '40', description: showcaseText('Row height (px).', '行高（px）。') },
   { name: 'emptyText', type: 'string', defaultValue: "'No data'", description: showcaseText('Empty status copy.', '空状态文案。') },
   { name: 'showActionColumn', type: 'boolean', defaultValue: 'true', description: showcaseText('Show the action column.', '是否显示操作栏。') },
   { name: 'freezeIndexColumn', type: 'boolean', defaultValue: 'true', description: showcaseText('Freeze the index column on the left.', '左侧固定序号列。') },
@@ -230,5 +392,36 @@ export function syncDataGridColumnTypeDefaults(state: Record<string, unknown>) {
     if (state[`columnAlign${index}`] == null || state[`columnAlign${index}`] === '') {
       state[`columnAlign${index}`] = defaultDataGridColumnAlign(type);
     }
+    if (state[`columnLeftTag${index}`] == null) state[`columnLeftTag${index}`] = true;
+    if (state[`columnRightTag${index}`] == null) state[`columnRightTag${index}`] = false;
+    if (state[`columnInitiatorApi${index}`] == null) state[`columnInitiatorApi${index}`] = false;
+    if (state[`columnStatusSource${index}`] == null) state[`columnStatusSource${index}`] = 'follow';
+    if (state[`columnCustomHeaderText${index}`] == null) state[`columnCustomHeaderText${index}`] = false;
+    if (state[`columnCustomSingleHeader${index}`] == null) {
+      state[`columnCustomSingleHeader${index}`] = false;
+    }
+    if (state[`columnCustomDualHeader${index}`] == null) state[`columnCustomDualHeader${index}`] = false;
+    if (state[`columnCustomSecondaryLabel${index}`] == null) {
+      state[`columnCustomSecondaryLabel${index}`] = 'b';
+    }
+    if (state[`columnCustomAvatar${index}`] == null) state[`columnCustomAvatar${index}`] = false;
+    if (state[`columnCustomIcon${index}`] == null) state[`columnCustomIcon${index}`] = false;
+    if (state[`columnCustomTag${index}`] == null) state[`columnCustomTag${index}`] = false;
+    if (state[`columnCustomRightTag${index}`] == null) state[`columnCustomRightTag${index}`] = false;
+    if (state[`columnCustomCopy${index}`] == null) state[`columnCustomCopy${index}`] = false;
+    if (state[`columnCustomSecondary${index}`] == null) state[`columnCustomSecondary${index}`] = false;
   }
+}
+
+export function resetDataGridCustomColumnFlags(state: Record<string, unknown>, index: number) {
+  state[`columnCustomHeaderText${index}`] = false;
+  state[`columnCustomSingleHeader${index}`] = false;
+  state[`columnCustomDualHeader${index}`] = false;
+  state[`columnCustomSecondaryLabel${index}`] = 'b';
+  state[`columnCustomAvatar${index}`] = false;
+  state[`columnCustomIcon${index}`] = false;
+  state[`columnCustomTag${index}`] = false;
+  state[`columnCustomRightTag${index}`] = false;
+  state[`columnCustomCopy${index}`] = false;
+  state[`columnCustomSecondary${index}`] = false;
 }

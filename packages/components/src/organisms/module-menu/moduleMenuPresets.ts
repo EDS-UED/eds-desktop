@@ -505,15 +505,34 @@ const udunDeveloperModuleMenuGroups: ModuleMenuPresetGroup[] = [
     items: [
       { label: 'API Integration', icon: 'eds-api-connector' },
       { label: 'IP Whitelist', icon: 'eds-text-whitelist' },
+      { label: 'Webhook Config', icon: 'eds-webhook' },
     ],
   },
   {
     title: 'Callbacks',
     items: [
-      { label: 'Error Callback', icon: 'eds-arrow-callback' },
-      { label: 'History Callback', icon: 'eds-history' },
-      { label: 'Setting', icon: 'eds-gear' },
+      {
+        label: 'Error Callback',
+        icon: 'eds-text-abnormal',
+        tier: 2,
+        subitems: [
+          { label: 'API Callback', icon: 'eds-api-box' },
+          { label: 'Webhook Push', icon: 'eds-text-push' },
+        ],
+      },
+      {
+        label: 'History Callback',
+        icon: 'eds-history',
+        tier: 2,
+        subitems: [
+          { label: 'API Callback', icon: 'eds-api-box' },
+          { label: 'Webhook Push', icon: 'eds-text-push' },
+        ],
+      },
     ],
+  },
+  {
+    items: [{ label: 'Setting', icon: 'eds-gear' }],
   },
 ];
 

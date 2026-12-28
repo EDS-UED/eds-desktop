@@ -12,7 +12,7 @@ withDefaults(
     /** text → 纯文案；trigger → #title 插槽嵌 EgFlotationTrigger trigger-style="text"。 */
     titleMode?: 'text' | 'trigger';
     showEdgeDivider?: boolean;
-    /** false → 240px（scale-50 + scale-10）；true → 280px（scale-50 + scale-20）。 */
+    /** false → 默认 240、最小 226；true → 默认 280、最小 256（NavBar 展开）。 */
     wide?: boolean;
   }>(),
   {
@@ -95,7 +95,12 @@ onBeforeUnmount(() => {
 <template>
   <aside
     class="eds-module-menu"
-    :class="[styles.root, wide && styles.rootWide, !hasMenuBody && styles.rootTitleOnly]"
+    :class="[
+      styles.root,
+      wide && styles.rootWide,
+      wide && 'eds-module-menu--wide',
+      !hasMenuBody && styles.rootTitleOnly,
+    ]"
     aria-label="Module menu"
   >
     <div :class="styles.body">

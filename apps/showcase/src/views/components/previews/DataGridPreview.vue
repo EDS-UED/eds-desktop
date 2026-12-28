@@ -11,15 +11,18 @@ import styles from './InputPreview.module.css';
 import previewStyles from './DataListPreview.module.css';
 import DataGridPagePreview from './DataGridPagePreview.vue';
 import {
+  dataGridActionColumnControls,
   dataGridColumnSettingControls,
   dataGridCustomizeControls,
   dataGridCustomizeDefaults,
   dataGridEventRows,
   dataGridPropRows,
   dataGridSlotRows,
+  resetDataGridCustomColumnFlags,
   syncDataGridColumnTypeDefaults,
 } from './dataGridDocCustomize';
 import {
+  DATA_GRID_MAX_MIDDLE_COLUMNS,
   defaultDataGridColumnAlign,
   parseDataGridColumnType,
 } from './dataGridPreviewData';
@@ -33,16 +36,41 @@ const customize = createDocCustomizeState<typeof dataGridCustomizeDefaults>(
 
 watch(
   () =>
-    Array.from({ length: 10 }, (_, offset) => String(customize[`columnType${offset + 1}`] ?? '')),
+    Array.from({ length: DATA_GRID_MAX_MIDDLE_COLUMNS }, (_, offset) =>
+      String(customize[`columnType${offset + 1}`] ?? ''),
+    ),
   (next, prev) => {
     next.forEach((type, offset) => {
       if (prev && type !== prev[offset]) {
         customize[`columnAlign${offset + 1}`] = defaultDataGridColumnAlign(
           parseDataGridColumnType(type),
         );
+        if (parseDataGridColumnType(type) === 'custom') {
+          resetDataGridCustomColumnFlags(customize, offset + 1);
+        }
       }
     });
     syncDataGridColumnTypeDefaults(customize);
+  },
+);
+
+watch(
+  () =>
+    Array.from({ length: DATA_GRID_MAX_MIDDLE_COLUMNS }, (_, offset) => [
+      Boolean(customize[`columnCustomSingleHeader${offset + 1}`]),
+      Boolean(customize[`columnCustomDualHeader${offset + 1}`]),
+    ]),
+  (next, prev) => {
+    next.forEach(([single, dual], offset) => {
+      const index = offset + 1;
+      const prevSingle = prev?.[offset]?.[0];
+      const prevDual = prev?.[offset]?.[1];
+      if (single && !prevSingle && dual) {
+        customize[`columnCustomDualHeader${index}`] = false;
+      } else if (dual && !prevDual && single) {
+        customize[`columnCustomSingleHeader${index}`] = false;
+      }
+    });
   },
 );
 
@@ -58,6 +86,12 @@ const resolvedColumnSettingsTitle = computed(() => {
   void locale.value;
   return display(columnSettingsTitle);
 });
+const actionColumnSettingsTitle = showcaseText('Action column', 'Action 列');
+const resolvedActionColumnSettingsTitle = computed(() => {
+  void locale.value;
+  return display(actionColumnSettingsTitle);
+});
+const showActionColumnSettings = computed(() => Boolean(customize.showActionColumn));
 
 const usageSnippet = computed(
   () => `<EgLayout type="empty" show-toolbar show-paginer>
@@ -113,6 +147,16 @@ const usageSnippet = computed(
             :row-columns="3"
             :title="resolvedColumnSettingsTitle"
             :controls="dataGridColumnSettingControls"
+          />
+          <CustomizePanel
+            v-if="showActionColumnSettings"
+            v-model="customize"
+            nested
+            embedded
+            sequential
+            :row-columns="3"
+            :title="resolvedActionColumnSettingsTitle"
+            :controls="dataGridActionColumnControls"
           />
         </div>
       </template>

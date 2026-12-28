@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { EgTooltipOverflow } from '../../molecules/tooltip';
 import styles from './DataGrid.module.css';
 
 const props = defineProps<{
@@ -8,6 +9,7 @@ const props = defineProps<{
 
 const hostRef = ref<HTMLElement | null>(null);
 const displayText = ref(props.text);
+const semanticallyTruncated = computed(() => displayText.value !== props.text);
 let resizeObserver: ResizeObserver | null = null;
 let measureCanvas: HTMLCanvasElement | null = null;
 
@@ -45,6 +47,41 @@ function fitMiddleEllipsis(value: string, maxWidth: number, font: string) {
   return best;
 }
 
+function readGap(element: HTMLElement) {
+  const gap = Number.parseFloat(getComputedStyle(element).columnGap || getComputedStyle(element).gap);
+  return Number.isFinite(gap) ? gap : 0;
+}
+
+/** 按单元格可用宽度测算，避免文本宿主随省略结果收缩导致测量抖动。 */
+function resolveAvailableWidth(host: HTMLElement) {
+  const copyText = host.parentElement;
+  const cluster = copyText?.parentElement;
+  const cell = host.closest('td');
+  if (!copyText || !cell) return host.clientWidth;
+
+  const cellStyle = getComputedStyle(cell);
+  const padding =
+    Number.parseFloat(cellStyle.paddingLeft) + Number.parseFloat(cellStyle.paddingRight);
+  let available = cell.clientWidth - padding;
+
+  const tagHost = cluster && cluster !== cell ? cluster : null;
+  if (tagHost) {
+    const gap = readGap(tagHost);
+    for (const child of tagHost.children) {
+      if (child === copyText) continue;
+      available -= (child as HTMLElement).offsetWidth + gap;
+    }
+  }
+
+  const copyGap = readGap(copyText);
+  for (const child of copyText.children) {
+    if (child === host) continue;
+    available -= (child as HTMLElement).offsetWidth + copyGap;
+  }
+
+  return Math.max(0, available);
+}
+
 function updateDisplay() {
   const host = hostRef.value;
   if (!host) {
@@ -53,7 +90,7 @@ function updateDisplay() {
   }
   const style = getComputedStyle(host);
   const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  displayText.value = fitMiddleEllipsis(props.text, host.clientWidth, font);
+  displayText.value = fitMiddleEllipsis(props.text, resolveAvailableWidth(host), font);
 }
 
 onMounted(() => {
@@ -61,7 +98,13 @@ onMounted(() => {
   resizeObserver = new ResizeObserver(() => {
     updateDisplay();
   });
-  if (hostRef.value) resizeObserver.observe(hostRef.value);
+  if (hostRef.value) {
+    resizeObserver.observe(hostRef.value);
+    const cell = hostRef.value.closest('td');
+    if (cell) resizeObserver.observe(cell);
+    const cluster = hostRef.value.parentElement?.parentElement;
+    if (cluster) resizeObserver.observe(cluster);
+  }
 });
 
 watch(
@@ -79,5 +122,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <span ref="hostRef" :class="styles.middleEllipsis" :title="text">{{ displayText }}</span>
+  <span ref="hostRef" :class="styles.middleEllipsis">
+    <EgTooltipOverflow
+      :tooltip-text="text"
+      :semantic-truncated="semanticallyTruncated"
+      boundary-selector=".eds-data-grid"
+      :typography-class="styles.middleEllipsisText"
+      :measure-class="styles.middleEllipsisText"
+      host-flex
+    >
+      {{ displayText }}
+    </EgTooltipOverflow>
+  </span>
 </template>

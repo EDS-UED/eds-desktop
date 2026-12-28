@@ -14,7 +14,26 @@
 }
 
 .moduleMenu {
-  flex-shrink: 0;
+  display: flex;
+  flex-grow: 0;
+  flex-shrink: 1;
+  /* 相对客户端默认参考宽 1280 等比；夹在 ModuleMenu 默认宽与最小宽之间。 */
+  flex-basis: calc((var(--scale-50) + var(--scale-10)) * 100% / 1280px);
+  align-items: stretch;
+  min-width: calc(var(--scale-50) + var(--scale-6) + var(--scale-05));
+  max-width: calc(var(--scale-50) + var(--scale-10));
+}
+
+.moduleMenu:has(:global(.eds-module-menu--wide)) {
+  flex-basis: calc((var(--scale-50) + var(--scale-20)) * 100% / 1280px);
+  min-width: calc(var(--scale-50) + var(--scale-14));
+  max-width: calc(var(--scale-50) + var(--scale-20));
+}
+
+.moduleMenu :global(.eds-module-menu) {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
 }
 
 .main {

@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { EgDivider } from '../../atoms/divider';
 import { EgIcon } from '../../atoms/icons';
 import { EgIconButton } from '../../molecules/icon-button';
 import { EgFlotation, EgFlotationMenu, EgFlotationMenuItem } from '../../molecules/flotation';
-import { EgTooltip } from '../../molecules/tooltip';
+import { EgTooltip, EgTooltipOverflow } from '../../molecules/tooltip';
 import styles from './DataGrid.module.css';
 import type { DataGridSortOrder } from './types';
 
 const props = withDefaults(
   defineProps<{
     label?: string;
+    secondaryLabel?: string;
     sortable?: boolean;
     pinnable?: boolean;
     pinned?: boolean;
@@ -21,6 +23,7 @@ const props = withDefaults(
   }>(),
   {
     label: '',
+    secondaryLabel: undefined,
     sortable: false,
     pinnable: false,
     pinned: false,
@@ -39,8 +42,10 @@ const emit = defineEmits<{
 
 const sortOrder = ref<DataGridSortOrder>('');
 
+const dualHeader = computed(() => props.secondaryLabel != null);
+
 const sortTriggerLabel = computed(() => {
-  const header = props.label?.trim();
+  const header = [props.label?.trim(), props.secondaryLabel?.trim()].filter(Boolean).join(' ');
   return header ? `Sort ${header}` : 'Sort';
 });
 
@@ -70,9 +75,44 @@ defineExpose({ resetSort });
       align === 'right' && styles.headerContentRight,
     ]"
   >
-    <div :class="styles.headerTitleGroup">
+    <div :class="[styles.headerTitleGroup, dualHeader && styles.headerTitleGroupDual]">
       <slot>
-        <span v-if="label" :class="styles.headerText">{{ label }}</span>
+        <div v-if="dualHeader" :class="styles.comboHeader">
+          <EgTooltipOverflow
+            v-if="label"
+            :tooltip-text="label"
+            boundary-selector=".eds-data-grid"
+            :typography-class="styles.headerText"
+            :measure-class="styles.headerText"
+            target-tone="inherit"
+            host-flex
+          >
+            {{ label }}
+          </EgTooltipOverflow>
+          <EgDivider type="navigator" direction="vertical" />
+          <EgTooltipOverflow
+            v-if="secondaryLabel"
+            :tooltip-text="secondaryLabel"
+            boundary-selector=".eds-data-grid"
+            :typography-class="styles.headerText"
+            :measure-class="styles.headerText"
+            target-tone="inherit"
+            host-flex
+          >
+            {{ secondaryLabel }}
+          </EgTooltipOverflow>
+        </div>
+        <EgTooltipOverflow
+          v-else-if="label"
+          :tooltip-text="label"
+          boundary-selector=".eds-data-grid"
+          :typography-class="styles.headerText"
+          :measure-class="styles.headerText"
+          target-tone="inherit"
+          host-flex
+        >
+          {{ label }}
+        </EgTooltipOverflow>
       </slot>
       <EgFlotation
         v-if="sortable"

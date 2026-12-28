@@ -34,11 +34,6 @@
   align-items: flex-start;
 }
 
-/** UDun 窄栏 72（scale-18）；本体 / Cregis 仍为 scale-18 + scale-05（74）。 */
-:global(.eds-nav-bar-shell.eds-nav-bar--udun) > .root:not(.rootWide) {
-  --eds-nav-bar-width: var(--scale-18);
-}
-
 /* 简洁（showModuleLabels=false）：模块图标点击区为 scale-10 正方形 */
 .rootConcise .moduleItem {
   max-width: var(--scale-10);

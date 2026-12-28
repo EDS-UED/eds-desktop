@@ -12,6 +12,8 @@ import {
 import { EgDivider } from '../../atoms/divider';
 import { EgIcon } from '../../atoms/icons';
 import { EgCheckbox } from '../../molecules/toggle';
+import { EgBatchBar } from '../batch-bar';
+import { formatGroupedNumber } from '../../utils/formatGroupedNumber';
 import DataGridActionCell from './DataGridActionCell.vue';
 import DataGridCell from './DataGridCell.vue';
 import DataGridHeaderCell from './DataGridHeaderCell.vue';
@@ -21,6 +23,7 @@ import type {
   DataGridColumn,
   DataGridColumnAlign,
   DataGridItem,
+  DataGridBatchAction,
   DataGridRowAction,
   DataGridSortOrder,
 } from './types';
@@ -30,9 +33,15 @@ defineOptions({ name: 'EgDataGrid' });
 const SCROLL_EDGE_EPSILON = 2;
 const DEFAULT_COLUMN_WIDTH = 160;
 const INDEX_COLUMN_WIDTH = 64;
-const SELECT_COLUMN_WIDTH = 40;
-const MIN_COLUMN_WIDTH = 96;
-const ACTION_COLUMN_MIN_WIDTH = 80;
+const SELECT_COLUMN_WIDTH = 64;
+const SELECT_COLUMN_ANIM_MS = 300;
+const SELECT_CONTENT_SLIDE_PX = 16;
+const LOADING_BAR_HEIGHT = 28;
+const LOADING_DONE_VISIBLE_MS = 1500;
+const LOADING_TRANSITION_MS = 300;
+const MIN_COLUMN_WIDTH = 64;
+const ACTION_COLUMN_MIN_WIDTH = 60;
+const ROW_HEIGHT = 40;
 const SELECT_COLUMN: DataGridColumn = {
   key: '__select',
   label: '',
@@ -47,12 +56,12 @@ const props = withDefaults(
     columns?: DataGridColumn[];
     rows?: DataGridItem[];
     headerHeight?: number;
-    rowHeight?: number;
     emptyText?: string;
     showActionColumn?: boolean;
     freezeIndexColumn?: boolean;
     freezeActionColumn?: boolean;
     moreActions?: DataGridRowAction[];
+    batchActions?: DataGridBatchAction[];
     refreshLabel?: string;
     moreLabel?: string;
     pinLabel?: string;
@@ -68,12 +77,12 @@ const props = withDefaults(
     columns: () => [],
     rows: () => [],
     headerHeight: 32,
-    rowHeight: 40,
     emptyText: 'No data',
     showActionColumn: true,
     freezeIndexColumn: true,
     freezeActionColumn: true,
     moreActions: () => [],
+    batchActions: () => [],
     refreshLabel: 'Refresh',
     moreLabel: 'More',
     pinLabel: '钉在左侧',
@@ -94,6 +103,8 @@ const emit = defineEmits<{
   'sort-change': [key: string, order: Exclude<DataGridSortOrder, ''>];
   'pin-change': [key: string, pinned: boolean];
   'update:selected-keys': [keys: string[]];
+  'update:select-mode': [enabled: boolean];
+  'batch-action': [key: string, rows: DataGridItem[]];
 }>();
 
 const slots = useSlots() as Record<string, unknown>;
@@ -106,7 +117,7 @@ const clientWidth = ref(0);
 const viewportBodyHeight = ref(0);
 const pinnedKeys = ref<Set<string>>(new Set());
 const resizedWidths = ref<Record<string, number>>({});
-const actionColumnWidth = ref(82);
+const actionColumnWidth = ref(0);
 const sortKey = ref('');
 const sortOrder = ref<DataGridSortOrder>('');
 const headerRefs = ref<Array<{ resetSort?: () => void } | null>>([]);
@@ -148,8 +159,17 @@ function rowSelectKey(row: DataGridItem, index: number) {
 }
 
 const selectedKeys = ref(new Set<string>());
+const selectAnimating = ref(false);
 const showIniting = ref(false);
+const showLoadingBar = ref(false);
+const loadingBarExpanded = ref(false);
+const loadingBarLeaving = ref(false);
+const loadingDoneIcon = ref(false);
 let initingTimer: ReturnType<typeof setTimeout> | undefined;
+let selectLayoutTimer: ReturnType<typeof setTimeout> | undefined;
+let selectionExitTimer: ReturnType<typeof setTimeout> | undefined;
+let loadingTimer: ReturnType<typeof setTimeout> | undefined;
+let loadingLeaveTimer: ReturnType<typeof setTimeout> | undefined;
 
 watch(
   () => props.initing,
@@ -166,10 +186,122 @@ watch(
   { immediate: true },
 );
 
+function clearLoadingLeaveTimer() {
+  if (loadingLeaveTimer !== undefined) {
+    clearTimeout(loadingLeaveTimer);
+    loadingLeaveTimer = undefined;
+  }
+}
+
+function finishLoadingBarLeave() {
+  clearLoadingLeaveTimer();
+  showLoadingBar.value = false;
+  loadingBarExpanded.value = false;
+  loadingBarLeaving.value = false;
+  loadingDoneIcon.value = false;
+}
+
+function startLoadingBarLeave() {
+  clearLoadingLeaveTimer();
+  loadingBarLeaving.value = true;
+  loadingBarExpanded.value = false;
+  loadingLeaveTimer = window.setTimeout(finishLoadingBarLeave, LOADING_TRANSITION_MS);
+}
+
+watch(
+  () => props.loading,
+  async (value, wasLoading) => {
+    if (value) {
+      if (loadingTimer !== undefined) clearTimeout(loadingTimer);
+      clearLoadingLeaveTimer();
+      scrollRef.value?.scrollTo({ top: 0, behavior: 'instant' });
+      loadingDoneIcon.value = false;
+      loadingBarLeaving.value = false;
+      showLoadingBar.value = true;
+      loadingBarExpanded.value = false;
+      await nextTick();
+      loadingBarExpanded.value = true;
+      return;
+    }
+
+    if (!wasLoading) return;
+
+    scrollRef.value?.scrollTo({ top: 0, behavior: 'instant' });
+    loadingDoneIcon.value = true;
+    loadingTimer = window.setTimeout(() => {
+      loadingTimer = undefined;
+      startLoadingBarLeave();
+    }, LOADING_DONE_VISIBLE_MS);
+  },
+  { immediate: true },
+);
+
+const isScrollLocked = computed(() => props.loading || props.initing);
+
+const selectContentOpacity = computed(() => (props.selectMode ? 1 : 0));
+const selectContentTranslateX = computed(
+  () => `${props.selectMode ? 0 : -SELECT_CONTENT_SLIDE_PX}px`,
+);
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+function startSelectLayoutTransition() {
+  if (selectLayoutTimer !== undefined) clearTimeout(selectLayoutTimer);
+  if (prefersReducedMotion()) {
+    selectAnimating.value = false;
+    return;
+  }
+  selectAnimating.value = true;
+  selectLayoutTimer = window.setTimeout(() => {
+    selectAnimating.value = false;
+    selectLayoutTimer = undefined;
+    measureScroll();
+  }, SELECT_COLUMN_ANIM_MS);
+}
+
+function closeSelect() {
+  emit('update:select-mode', false);
+}
+
+const batchActionLabels = computed(() => props.batchActions.map((action) => action.label));
+const batchActionDanger = computed(() => props.batchActions.map((action) => Boolean(action.danger)));
+
+function selectedRows() {
+  return displayRows.value.filter((row, index) => isRowSelected(row, index));
+}
+
+function onBatchLabelClick(_label: string, index: number) {
+  const action = props.batchActions[index];
+  if (!action || selectedKeys.value.size === 0) return;
+  emit('batch-action', action.key, selectedRows());
+}
+
 watch(
   () => props.selectMode,
   (enabled) => {
-    if (!enabled) selectedKeys.value = new Set();
+    startSelectLayoutTransition();
+    if (enabled) {
+      if (selectionExitTimer !== undefined) {
+        clearTimeout(selectionExitTimer);
+        selectionExitTimer = undefined;
+      }
+      return;
+    }
+    const clearSelection = () => {
+      selectedKeys.value = new Set();
+      emitSelectedKeys();
+      selectionExitTimer = undefined;
+    };
+    if (prefersReducedMotion()) {
+      clearSelection();
+      return;
+    }
+    selectionExitTimer = window.setTimeout(clearSelection, SELECT_COLUMN_ANIM_MS);
   },
 );
 
@@ -241,17 +373,53 @@ function readCssPx(name: string, fallback: number) {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+function measureUnconstrainedWidth(el: HTMLElement) {
+  const prevWidth = el.style.width;
+  const prevMaxWidth = el.style.maxWidth;
+  el.style.width = 'max-content';
+  el.style.maxWidth = 'none';
+  const width = el.scrollWidth;
+  el.style.width = prevWidth;
+  el.style.maxWidth = prevMaxWidth;
+  return width;
+}
+
+function measureActionColumnContentTarget(cell: HTMLElement, content: HTMLElement) {
+  if (cell.tagName === 'TH') {
+    const title = content.querySelector('[class*="headerTitleGroup"]');
+    if (title instanceof HTMLElement) return title;
+    const label = content.querySelector('[class*="headerText"]');
+    if (label instanceof HTMLElement) return label;
+  }
+  if (content.className.includes('actionCell')) return content;
+  return content;
+}
+
+function measureActionColumnCellWidth(cell: HTMLElement) {
+  const content = cell.firstElementChild;
+  if (!(content instanceof HTMLElement)) return 0;
+  const target = measureActionColumnContentTarget(cell, content);
+  const styles = getComputedStyle(cell);
+  const padX =
+    (Number.parseFloat(styles.paddingLeft) || 0) +
+    (Number.parseFloat(styles.paddingRight) || 0);
+  return measureUnconstrainedWidth(target) + padX;
+}
+
 function measureActionColumnWidth() {
-  const pad = readCssPx('--spacing-4', 16);
-  const gap = readCssPx('--spacing-1', 4);
-  const icon = readCssPx('--icon-md', 16);
-  const buttonPad = readCssPx('--spacing-1', 4);
-  const button = icon + buttonPad * 2;
-  const buttons = props.moreActions.length ? 2 : 1;
-  actionColumnWidth.value = Math.max(
-    ACTION_COLUMN_MIN_WIDTH,
-    pad * 2 + buttons * button + Math.max(0, buttons - 1) * gap,
-  );
+  let measured = 0;
+  const root = rootRef.value;
+  if (root) {
+    root.querySelectorAll('thead th, tbody td').forEach((cell) => {
+      if (!(cell instanceof HTMLElement)) return;
+      if (!cell.className.includes('actionColumn')) return;
+      if (cell.className.includes('fillerCell')) return;
+      measured = Math.max(measured, measureActionColumnCellWidth(cell));
+    });
+  }
+  if (measured <= 0) return;
+  const next = Math.max(ACTION_COLUMN_MIN_WIDTH, measured);
+  if (actionColumnWidth.value !== next) actionColumnWidth.value = next;
 }
 
 function columnResizable(column: DataGridColumn) {
@@ -296,9 +464,9 @@ const visibleColumns = computed((): DataGridColumn[] => {
     (column) => pinnedKeys.value.has(column.key) && column.fixed === 'right',
   );
   const unpinned = dataColumns.filter((column) => !pinnedKeys.value.has(column.key));
-  const selectColumns = props.selectMode
-    ? [{ ...SELECT_COLUMN, fixed: props.freezeIndexColumn ? 'left' as const : undefined }]
-    : [];
+  const selectColumns = [
+    { ...SELECT_COLUMN, fixed: props.freezeIndexColumn ? 'left' as const : undefined },
+  ];
   return [...selectColumns, ...indexColumns, ...pinnedLeft, ...unpinned, ...pinnedRight, ...actionColumns];
 });
 
@@ -308,7 +476,7 @@ function columnWidth(column: DataGridColumn): number {
   if (column.type === 'index') {
     return Math.max(INDEX_COLUMN_WIDTH, column.width && column.width > 0 ? column.width : INDEX_COLUMN_WIDTH);
   }
-  if (column.type === 'select') return SELECT_COLUMN_WIDTH;
+  if (column.type === 'select') return props.selectMode ? SELECT_COLUMN_WIDTH : 0;
   if (column.type === 'action') return actionColumnWidth.value;
   if (column.width && column.width > 0) return column.width;
   return DEFAULT_COLUMN_WIDTH;
@@ -358,8 +526,7 @@ function resolveAlign(
   type: DataGridColumn['type'],
   header: boolean,
 ): DataGridColumnAlign {
-  if (header && type === 'action') return 'center';
-  if (!header && type === 'action') return align ?? 'right';
+  if (type === 'action') return 'center';
   if (type === 'status' || type === 'select') return align ?? 'center';
   return align ?? 'left';
 }
@@ -434,6 +601,8 @@ const displayRows = computed(() => {
     return String(a).localeCompare(String(b), undefined, { numeric: true }) * direction;
   });
 });
+
+const loadingDoneCount = computed(() => formatGroupedNumber(displayRows.value.length));
 
 function setHeaderRef(el: Element | ComponentPublicInstance | null, index: number) {
   headerRefs.value[index] = (el as { resetSort?: () => void } | null) ?? null;
@@ -535,20 +704,18 @@ function measureScroll() {
 
 const fillerRemain = computed(() => {
   if (!displayRows.value.length) return 0;
-  const rowHeight = props.rowHeight > 0 ? props.rowHeight : 40;
-  return viewportBodyHeight.value - displayRows.value.length * rowHeight;
+  const loadingH = showLoadingBar.value ? LOADING_BAR_HEIGHT : 0;
+  return viewportBodyHeight.value - displayRows.value.length * ROW_HEIGHT - loadingH;
 });
 
 const fillerRowCount = computed(() => {
-  const rowHeight = props.rowHeight > 0 ? props.rowHeight : 40;
   if (fillerRemain.value <= 0) return 0;
-  return Math.floor(fillerRemain.value / rowHeight);
+  return Math.floor(fillerRemain.value / ROW_HEIGHT);
 });
 
 const fillerRemainderHeight = computed(() => {
-  const rowHeight = props.rowHeight > 0 ? props.rowHeight : 40;
   if (fillerRemain.value <= 0) return 0;
-  return fillerRemain.value % rowHeight;
+  return fillerRemain.value % ROW_HEIGHT;
 });
 
 function fillerCellStyle(index: number, height?: number) {
@@ -586,6 +753,10 @@ function onWheel(event: WheelEvent) {
   const vertical = Math.abs(event.deltaY) >= Math.abs(event.deltaX);
 
   if (vertical) {
+    if (isScrollLocked.value) {
+      event.preventDefault();
+      return;
+    }
     if (maxScrollTop <= 0) return;
     const atTop = region.scrollTop <= 0;
     const atBottom = region.scrollTop >= maxScrollTop - SCROLL_EDGE_EPSILON;
@@ -645,6 +816,10 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect();
   resizeObserver = null;
   if (initingTimer !== undefined) clearTimeout(initingTimer);
+  if (selectLayoutTimer !== undefined) clearTimeout(selectLayoutTimer);
+  if (selectionExitTimer !== undefined) clearTimeout(selectionExitTimer);
+  if (loadingTimer !== undefined) clearTimeout(loadingTimer);
+  clearLoadingLeaveTimer();
 });
 
 watch(scrollRef, () => {
@@ -653,14 +828,26 @@ watch(scrollRef, () => {
   measureScroll();
 });
 
-watch([visibleColumns, displayRows, tableWidth], () => {
+watch([visibleColumns, displayRows, tableWidth, showLoadingBar], () => {
   measureScroll();
 });
 
-watch(
-  () => props.moreActions.length,
-  () => {
+watch([visibleColumns, displayRows, showLoadingBar], () => {
+  void nextTick(() => {
     measureActionColumnWidth();
+  });
+});
+
+watch(
+  () => [
+    props.moreActions.length,
+    props.moreActions.map((action) => action.key).join('|'),
+    Boolean(slots['cell-action']),
+  ],
+  () => {
+    void nextTick(() => {
+      measureActionColumnWidth();
+    });
   },
 );
 
@@ -677,7 +864,6 @@ watch(
 );
 
 function hasCellSlot(column: DataGridColumn) {
-  if (isActionColumn(column)) return false;
   return Boolean(slots[`cell-${column.key}`] || slots.cell);
 }
 
@@ -690,25 +876,53 @@ function hasHeaderSlot(column: DataGridColumn) {
   <div
     ref="rootRef"
     class="eds-data-grid"
-    :class="[styles.root, resizingKey && styles.rootResizing]"
+    :class="[styles.root, props.selectMode && styles.rootSelectMode, resizingKey && styles.rootResizing]"
     :style="{
       '--eds-data-grid-header-height': `${headerHeight}px`,
-      '--eds-data-grid-row-height': `${rowHeight}px`,
+      '--eds-data-grid-select-column-width': `${SELECT_COLUMN_WIDTH}px`,
+      '--eds-data-grid-select-content-opacity': String(selectContentOpacity),
+      '--eds-data-grid-select-content-translate-x': selectContentTranslateX,
     }"
   >
+    <Transition
+      :enter-active-class="styles.operationBarEnterActive"
+      :leave-active-class="styles.operationBarLeaveActive"
+      :enter-from-class="styles.operationBarEnterFrom"
+      :enter-to-class="styles.operationBarEnterTo"
+      :leave-from-class="styles.operationBarLeaveFrom"
+      :leave-to-class="styles.operationBarLeaveTo"
+    >
+      <div
+        v-if="selectMode"
+        :class="styles.operationBar"
+      >
+        <EgBatchBar
+          :selected-count="selectedKeys.size"
+          count-suffix="selected"
+          :labels="batchActionLabels.length ? batchActionLabels : undefined"
+          :label-danger="batchActionLabels.length ? batchActionDanger : undefined"
+          @dismiss="closeSelect"
+          @label-click="onBatchLabelClick"
+        >
+          <template v-if="!batchActionLabels.length" #actions></template>
+        </EgBatchBar>
+      </div>
+    </Transition>
+
     <div
       ref="scrollRef"
-      :class="styles.scroll"
+      :class="[styles.scroll, isScrollLocked && styles.scrollLocked]"
       @scroll="onScroll"
     >
       <table
-        :class="styles.table"
+        :class="[styles.table, selectAnimating && styles.tableSelectShift]"
         :style="{ width: `${Math.max(tableWidth, 0)}px` }"
       >
         <colgroup>
           <col
             v-for="column in visibleColumns"
             :key="`col-${column.key}`"
+            :class="isSelectColumn(column) && styles.layoutColumn"
             :style="{ width: `${columnWidth(column)}px` }"
           />
         </colgroup>
@@ -740,6 +954,7 @@ function hasHeaderSlot(column: DataGridColumn) {
                 v-else
                 :ref="(el) => setHeaderRef(el, columnIndex)"
                 :label="column.label"
+                :secondary-label="column.secondaryLabel"
                 :sortable="columnSortable(column)"
                 :pinnable="columnPinnable(column)"
                 :pinned="columnPinnable(column) && pinnedKeys.has(column.key)"
@@ -765,6 +980,42 @@ function hasHeaderSlot(column: DataGridColumn) {
           </tr>
         </thead>
         <tbody v-if="displayRows.length">
+          <tr
+            :class="[styles.loadingRow, showLoadingBar && styles.loadingRowVisible]"
+          >
+            <td
+              :colspan="visibleColumns.length"
+              :class="styles.loadingCell"
+            >
+              <div
+                :class="[
+                  styles.loadingSlot,
+                  loadingBarExpanded && styles.loadingSlotExpanded,
+                  loadingBarLeaving && styles.loadingSlotLeaving,
+                ]"
+              >
+                <div
+                  :class="styles.loadingInner"
+                  :style="{ width: clientWidth > 0 ? `${clientWidth}px` : '100%' }"
+                >
+                  <div v-if="loadingDoneIcon" :class="styles.loadingDone">
+                    <EgIcon name="eds-tick" size="sm" :class="styles.loadingDoneIcon" />
+                    <span :class="styles.loadingDoneText">
+                      已加载
+                      <span :class="styles.loadingDoneCount">{{ loadingDoneCount }}</span>
+                      条数据
+                    </span>
+                  </div>
+                  <EgIcon
+                    v-else-if="showLoadingBar"
+                    :class="styles.loadingSpin"
+                    name="eds-load"
+                    size="sm"
+                  />
+                </div>
+              </div>
+            </td>
+          </tr>
           <tr
             v-for="(row, rowIndex) in displayRows"
             :key="String(row.id ?? rowIndex)"
@@ -852,10 +1103,6 @@ function hasHeaderSlot(column: DataGridColumn) {
         <EgIcon :class="styles.initingIcon" name="eds-load" size="md" />
         <div :class="styles.initingText">{{ initingText }}</div>
       </div>
-    </div>
-
-    <div v-if="loading && !showIniting" :class="styles.loading">
-      <EgIcon :class="styles.loadingIcon" name="eds-load" size="md" />
     </div>
 
     <div v-if="!loading && !initing && !displayRows.length" :class="styles.empty">

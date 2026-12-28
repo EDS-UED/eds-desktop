@@ -16,6 +16,7 @@ import {
 } from 'vue';
 import { EgIcon } from '../../atoms/icons';
 import { EgBatchBar } from '../batch-bar';
+import { formatGroupedNumber } from '../../utils/formatGroupedNumber';
 import DataListHeaderCell from './DataListHeaderCell.vue';
 import DataListColumn from './DataListColumn.vue';
 import styles from './DataList.module.css';
@@ -348,6 +349,8 @@ const loadingRowStyle = computed(() => ({
 }));
 
 const isScrollLocked = computed(() => props.loading || props.initing);
+
+const loadingDoneCount = computed(() => formatGroupedNumber(props.dataList.length));
 
 const rowHeightRef = computed(() => props.columnHeight);
 const rowCountRef = computed(() => props.dataList.length);
@@ -1282,7 +1285,11 @@ function onTableScroll(event: Event) {
                 <div :class="styles.loadingInner">
                   <div v-if="loadingDoneIcon" :class="styles.loadingDone">
                     <EgIcon name="eds-tick" size="sm" :class="styles.loadingDoneIcon" />
-                    <span :class="styles.loadingDoneText">已刷新</span>
+                    <span :class="styles.loadingDoneText">
+                      已加载
+                      <span :class="styles.loadingDoneCount">{{ loadingDoneCount }}</span>
+                      条数据
+                    </span>
                   </div>
                   <EgIcon
                     v-else-if="showLoadingBar"

@@ -262,16 +262,20 @@
 
 .loadingDoneIcon {
   flex-shrink: 0;
-  color: var(--status-success);
+  color: var(--stroke-color-brand);
 }
 
 .loadingDoneText {
   flex-shrink: 0;
-  color: var(--status-success);
+  color: var(--text-brand-primary);
   font-size: var(--eds-footnote-strong-size);
   font-weight: var(--eds-footnote-strong-weight);
   line-height: var(--eds-footnote-strong-line-height);
   white-space: nowrap;
+}
+
+.loadingDoneCount {
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes eds-data-list-loading-done-in {

@@ -166,6 +166,30 @@ const UDUN_MODULE_MENU_SHOWCASE_LABELS: Record<string, LocaleLabelMap> = {
     'zh-TW': '異常回調',
     'zh-HK': '異常回調',
   },
+  'History Callback': {
+    'en-US': 'History Callback',
+    'zh-CN': '历史回调',
+    'zh-TW': '歷史回調',
+    'zh-HK': '歷史回調',
+  },
+  'Webhook Config': {
+    'en-US': 'Webhook Configuration',
+    'zh-CN': 'Webhook 配置',
+    'zh-TW': 'Webhook 設定',
+    'zh-HK': 'Webhook 設定',
+  },
+  'API Callback': {
+    'en-US': 'API Callback',
+    'zh-CN': 'API 回调',
+    'zh-TW': 'API 回調',
+    'zh-HK': 'API 回調',
+  },
+  'Webhook Push': {
+    'en-US': 'Webhook Push',
+    'zh-CN': 'Webhook 推送',
+    'zh-TW': 'Webhook 推送',
+    'zh-HK': 'Webhook 推送',
+  },
   Setting: {
     'en-US': 'Setting',
     'zh-CN': '设置',

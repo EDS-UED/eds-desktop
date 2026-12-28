@@ -9,5 +9,11 @@ export type {
   DataGridNetworkValue,
   DataGridAddressValue,
   DataGridAmountValue,
+  DataGridCurrencyValue,
+  DataGridStatusValue,
+  DataGridInitiatorValue,
+  DataGridCustomLayout,
+  DataGridCustomValue,
   DataGridRowAction,
+  DataGridBatchAction,
 } from './types';
