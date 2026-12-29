@@ -9,6 +9,7 @@ import edsTextAmountRaw from './eds-text-amount.svg?raw';
 import edsTextLogsPolicyRaw from './eds-text-logs-policy.svg?raw';
 import edsBlackListFillRaw from './eds-black-list-fill.svg?raw';
 import edsWhiteListFillRaw from './eds-white-list-fill.svg?raw';
+import edsProhibitedRaw from './eds-prohibited.svg?raw';
 
 const iconSvgModules = import.meta.glob('./*.svg', {
   query: '?raw',
@@ -43,6 +44,7 @@ svgModules['./eds-text-amount.svg'] = edsTextAmountRaw;
 svgModules['./eds-text-logs-policy.svg'] = edsTextLogsPolicyRaw;
 svgModules['./eds-black-list-fill.svg'] = edsBlackListFillRaw;
 svgModules['./eds-white-list-fill.svg'] = edsWhiteListFillRaw;
+svgModules['./eds-prohibited.svg'] = edsProhibitedRaw;
 
 function avatarIconBaseName(path: string): string {
   const fileName = path.split('/').pop() ?? path;
