@@ -655,7 +655,7 @@
 
 .actionCell {
   justify-content: center;
-  gap: var(--spacing-05);
+  gap: var(--spacing-2);
   width: 100%;
 }
 
