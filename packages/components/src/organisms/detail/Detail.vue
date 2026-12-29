@@ -178,7 +178,13 @@ function itemShowsAddressCollapsedFooter(item: DetailItemData): boolean {
   const visibleCount = itemResolvedValueEntries(item).length;
 
   if (layout === 'multi-expanded') {
-    return totalCount > visibleCount && Boolean(item.addressViewMoreLabel);
+    if (!item.addressViewMoreLabel) {
+      return false;
+    }
+    if (totalCount > visibleCount) {
+      return true;
+    }
+    return visibleCount > 1;
   }
 
   if (layout !== 'multi-collapsed' && layout !== 'multi-orders') {
@@ -206,6 +212,12 @@ function itemAddressViewMoreText(item: DetailItemData): string {
   const label = item.addressViewMoreLabel ?? 'Expand';
   if (label.includes('{count}')) {
     return label.replaceAll('{count}', count);
+  }
+  if (
+    layout === 'multi-expanded'
+    && itemResolvedValueEntries(item).length >= itemAddressCount(item)
+  ) {
+    return label;
   }
   return `${label} ${count}`;
 }

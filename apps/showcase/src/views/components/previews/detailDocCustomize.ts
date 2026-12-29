@@ -930,7 +930,7 @@ export const detailPropRows: DocPropRow[] = [
   { name: 'addressLayout', type: "'single' | 'multi-collapsed' | 'multi-expanded' | 'multi-orders'", defaultValue: "'single'", description: showcaseText('Sender/Receiver address display form (Figma 2267: 11822/2267: 11830); multi-orders is the number of Orders chain.', 'Sender / Receiver 地址展示形态（Figma 2267:11822 / 2267:11830）；multi-orders 为数量 Orders 链。') },
   { name: 'valueEntries', type: 'DetailItemValueEntry[]', defaultValue: '-', description: showcaseText('Multi-address entry; works with addressCount/addressLayout.', '多地址条目；与 addressCount / addressLayout 配合。') },
   { name: 'addressCount', type: 'number', defaultValue: '-', description: showcaseText('Multi-address default state count.', '多地址默认态计数。') },
-  { name: 'addressViewMoreLabel', type: 'string', defaultValue: '-', description: showcaseText('Multi-address default "See more" chain copy.', '多地址默认态「查看更多」链文案。') },
+  { name: 'addressViewMoreLabel', type: 'string', defaultValue: '-', description: showcaseText('Multi-address "See more" / collapse chain copy. On multi-expanded, still shown after all entries are visible.', '多地址「查看更多 / 收起」链文案。multi-expanded 全部展示后仍可显示。') },
 ];
 
 export const detailEventRows: DocPropRow[] = [
@@ -940,7 +940,7 @@ export const detailEventRows: DocPropRow[] = [
   { name: 'toolbarNote', type: '[]', defaultValue: '-', description: showcaseText('ToolbarNotesButton。', '工具栏备注按钮。') },
   { name: 'toolbarConfirm', type: '[]', defaultValue: '-', description: showcaseText('Toolbar confirmation button.', '工具栏确认按钮。') },
   { name: 'toolbarCancel', type: '[]', defaultValue: '-', description: showcaseText('ToolbarCancelButton。', '工具栏取消按钮。') },
-  { name: 'itemValueLinkClick', type: '[key: string]', defaultValue: '-', description: showcaseText('Item End of Line EgLinkButton (showValueLink/Multi-address Expand · Orders Chain) Click; payload is item.key or `${sectionIndex} - ${itemIndex}`.', 'Item 行尾 EgLinkButton（showValueLink / 多地址 Expand·Orders 链）点击；payload 为 item.key 或 `${sectionIndex}-${itemIndex}`。') },
+  { name: 'itemValueLinkClick', type: '[key: string]', defaultValue: '-', description: showcaseText('Item End of Line EgLinkButton (showValueLink / Multi-address Expand · Collapse · Orders Chain) Click; payload is item.key or `${sectionIndex} - ${itemIndex}`.', 'Item 行尾 EgLinkButton（showValueLink / 多地址 Expand·收起·Orders 链）点击；payload 为 item.key 或 `${sectionIndex}-${itemIndex}`。') },
 ];
 
 export const detailSlotRows: DocPropRow[] = [

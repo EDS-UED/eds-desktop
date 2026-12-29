@@ -106,7 +106,7 @@ export type DetailItemData = {
   valueEntries?: DetailItemValueEntry[];
   /** 多地址默认态计数；省略时用 valueEntries.length */
   addressCount?: number;
-  /** 多地址默认态「查看更多」链文案；有值时渲染 EgLinkButton */
+  /** 多地址「查看更多 / 收起」链文案；有值时渲染 EgLinkButton。multi-expanded 全部展示后仍可传入收起文案。 */
   addressViewMoreLabel?: string;
   /** 同一行内连续展示多条 value 文案（如钱包名 + 编号）。 */
   inlineValueEntries?: boolean;
