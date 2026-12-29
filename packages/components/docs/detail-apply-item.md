@@ -67,9 +67,9 @@ Sender / Receiver 多地址（Figma [2267:11822](https://www.figma.com/design/Ok
 
 `addressLayout`（`single` · `multi-collapsed` · `multi-expanded` · `multi-orders`）、`valueEntries`、`addressCount`、`addressViewMoreLabel`
 
-- **multi-collapsed**：首行仅展示主地址；下方虚线分隔 + 独立一行 `addressViewMoreLabel` + `addressCount`（如 `Expand 16`）；点击触发 `itemValueLinkClick`。
-- **multi-orders**：视觉同 multi-collapsed；链文案为 `{count} Orders`（如 `16 Orders`）；点击触发 `itemValueLinkClick`（业务可唤起自定义 Popup）。
-- **multi-expanded**：主行下方展开其余地址；行间横虚线与 Tag 左缘对齐（2px 线段 / 2px 间距，`--stroke-base-quaternary`，0.5px）。若仍有未展示条目且提供 `addressViewMoreLabel`，底部继续渲染展开链；**全部条目已展示**且提供 `addressViewMoreLabel`（如收起）时同样渲染底部链，点击仍触发 `itemValueLinkClick`。
+- **multi-collapsed**：首行仅展示主地址；下方虚线分隔 + 独立一行 `addressViewMoreLabel` + `addressCount`（如 `Expand 16`）；点击该行任意位置触发 `itemValueLinkClick`。
+- **multi-orders**：视觉同 multi-collapsed；链文案为 `{count} Orders`（如 `16 Orders`）；点击该行任意位置触发 `itemValueLinkClick`（业务可唤起自定义 Popup）。
+- **multi-expanded**：主行下方展开其余地址；行间横虚线与 Tag 左缘对齐（2px 线段 / 2px 间距，`--stroke-base-quaternary`，0.5px）。若仍有未展示条目且提供 `addressViewMoreLabel`，底部继续渲染展开链；**全部条目已展示**且提供 `addressViewMoreLabel`（如收起）时同样渲染底部链，点击该行任意位置仍触发 `itemValueLinkClick`。
 - `addressViewMoreLabel` 支持 `{count}` 占位；未写占位时自动拼接为 ``${label} ${addressCount}``。`multi-expanded` 且条目已全部展示、文案不含 `{count}` 时按原文展示（不拼接计数）。
 - TRON 矿工费 fee 行：主 `value` 为金额（如 `0.02256 USDC`），资源明细用 `appendTronMinerFeeDetailValueSuffix()` 拼在同一 value 字符串末尾（`（100 能量 + 100 带宽 + 1TRX 地址激活费用）`）；**仅 TRON**。
 - `valueSecondary`：人员类行（如 `initiated-by`）的次要文案（脱敏邮箱等）；有值时 Value 区渲染为「头像 + 名称｜次要文案」（`EgDetailPersonValue`）。

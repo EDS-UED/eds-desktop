@@ -450,7 +450,7 @@ function onItemValueLinkClick(
   item: DetailItemData,
   sectionIndex: number,
   itemIndex: number,
-  event: MouseEvent,
+  event: MouseEvent | KeyboardEvent,
 ) {
   event.stopPropagation();
   event.preventDefault();
@@ -1497,7 +1497,15 @@ onBeforeUnmount(() => {
                         :class="styles.itemAddressDashRule"
                         aria-hidden="true"
                       />
-                      <div :class="styles.itemRow">
+                      <div
+                        :class="[styles.itemRow, styles.itemRowCopyable]"
+                        role="button"
+                        tabindex="0"
+                        :aria-label="itemAddressViewMoreText(item)"
+                        @click="onItemValueLinkClick(item, sectionIndex, itemIndex, $event)"
+                        @keydown.enter.prevent="onItemValueLinkClick(item, sectionIndex, itemIndex, $event)"
+                        @keydown.space.prevent="onItemValueLinkClick(item, sectionIndex, itemIndex, $event)"
+                      >
                         <div
                           :class="styles.itemTitleSpacer"
                           aria-hidden="true"
@@ -1505,6 +1513,7 @@ onBeforeUnmount(() => {
                         <EgLinkButton
                           size="sm"
                           tone="brand"
+                          tabindex="-1"
                           @click="onItemValueLinkClick(item, sectionIndex, itemIndex, $event)"
                         >
                           {{ itemAddressViewMoreText(item) }}
